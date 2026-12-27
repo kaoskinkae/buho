@@ -1,0 +1,32 @@
+#!/bin/bash
+RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+DATA="$HOME/Library/Application Support/Buho"
+mkdir -p "$DATA"; V="$DATA/venv"
+L="$(defaults read -g AppleLanguages 2>/dev/null | grep -m1 -oE '[a-z]{2}' | head -1)"
+msg() { [ "$L" = "es" ] && printf '%s' "$1" || printf '%s' "$2"; }
+say_() { osascript -e 'on run a' -e 'display dialog (item 1 of a) with title "Buho" buttons {"OK"}' -e 'end run' "$1" >/dev/null; }
+if ! "$V/bin/python" -c "import tinytuya,pystray,PIL,webview" 2>/dev/null; then
+  PY=""
+  for c in /Library/Frameworks/Python.framework/Versions/Current/bin/python3 /usr/local/bin/python3 /opt/homebrew/bin/python3; do
+    [ -x "$c" ] && PY="$c" && break
+  done
+  if [ -z "$PY" ]; then say_ "$(msg "Falta Python. Instálalo desde python.org y vuelve a abrir Buho." "Python is missing. Install it from python.org and open Buho again.")"; open "https://www.python.org/downloads/macos/"; exit 1; fi
+  say_ "$(msg "Primera vez: voy a preparar Buho (hace falta Internet). Pulsa OK y espera a que se abra la ventana." "First run: Buho will set itself up (Internet needed). Click OK and wait for the window.")"
+  { "$PY" --version; sw_vers; "$PY" -m venv --clear "$V" && "$V/bin/pip" install --upgrade pip && "$V/bin/pip" install --only-binary=cryptography,cffi,pillow tinytuya pystray pillow pywebview; } >"$DATA/instalacion.log" 2>&1 \
+    || { say_ "$(msg "No se pudo instalar. Pulsa OK: se abrirá la carpeta con el archivo instalacion.log. Arrástralo al chat." "Installation failed. Click OK to show instalacion.log and attach it to a GitHub issue.")"; open -R "$DATA/instalacion.log"; exit 1; }
+fi
+PYB="$V/bin/python"; LOG="$DATA/buho.log"
+[ "$(wc -c 2>/dev/null <"$LOG" || echo 0)" -gt 500000 ] && : >"$LOG"
+echo "== $(date) $*" >>"$LOG"
+# Al iniciar sesión: solo el vigilante, sin ventana
+[ "$1" = "--fondo" ] && exec "$PYB" "$RES/buho.py" --fondo >>"$LOG" 2>&1
+
+# Al pulsar la app: el vigilante va por detrás y aquí se abre siempre una ventana
+WANT="$(sed -n 's/^VERSION = "\(v[0-9]*\)".*/\1/p' "$RES/buho.py")"
+up() { [ "$(curl -s -m 2 http://127.0.0.1:8765/api/version)" = "$WANT" ]; }
+if ! up; then
+  nohup "$PYB" "$RES/buho.py" --fondo >>"$LOG" 2>&1 &
+  for _ in $(seq 40); do up && break; sleep 0.5; done
+  if ! up; then say_ "$(msg "Buho no ha podido arrancar. Pulsa OK y arrastra al chat el archivo buho.log." "Buho could not start. Click OK to show buho.log and attach it to a GitHub issue.")"; open -R "$LOG"; exit 1; fi
+fi
+exec "$PYB" "$RES/buho.py" --ventana >>"$LOG" 2>&1

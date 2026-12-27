@@ -1,0 +1,43 @@
+![Buho](Header.svg)
+
+<p align="center">Erstellt von <a href="https://github.com/kaoskinkae"><strong>kaoskinkae</strong></a> · Code-Unterstützung · <strong>Claude</strong></p>
+
+[🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · **🇩🇪 Deutsch** · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
+
+**macOS Tahoe · Intel**
+
+Deine Haussensoren auf dem Mac: Temperatur, Feuchte, Türen, Wasser und Batterien.
+
+**[Buho.zip laden](https://github.com/kaoskinkae/buho/raw/main/Buho.zip)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
+
+![Bild mit Beispieldaten](Screenshots/panel.png)
+
+*Bild mit Beispieldaten*
+
+## Funktionen
+
+- Zwei Tabs: Temperatur/Feuchte sowie Türen, Bewegung, Erschütterung und Wasser.
+- Diagramme für heute, Woche, Monat und Jahr.
+- Rote Batteriewarnungen und Ansicht auf dem iPhone im Heim-WLAN mit PIN.
+- Sechs Sprachen und automatische Updates aus diesem Repository.
+
+## Installation
+
+1. Python 3 von [python.org](https://www.python.org/downloads/macos/) installieren.
+2. Entpacken und **Buho.app** in Programme ziehen.
+3. Öffnen. Die App ist nicht signiert: Systemeinstellungen → Datenschutz & Sicherheit → **Dennoch öffnen**.
+4. Der erste Start braucht Internet und dauert einige Minuten.
+
+## SmartLife-Sensoren verbinden
+
+1. Cloud-Projekt auf [platform.tuya.com](https://platform.tuya.com) anlegen (Rechenzentrum: **Central Europe**) mit **IoT Core**.
+2. Devices → Link App Account → Add App Account und den QR-Code mit SmartLife scannen.
+3. In der App **⚙️ Schlüssel** klicken und Access ID und Access Secret einfügen.
+
+Schlüssel und Verlauf bleiben auf deinem Mac.
+
+## Gut zu wissen
+
+- **Keine Alarmanlage**: Messung alle paar Minuten, nur bei wachem Mac. SmartLife-Hinweise aktiv lassen.
+- Der Verlauf beginnt mit der Installation (Tuya speichert etwa 7 Tage).
+- Der Tuya-Testplan läuft ab und muss dort verlängert werden.
