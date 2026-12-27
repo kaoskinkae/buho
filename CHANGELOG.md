@@ -1,5 +1,9 @@
 # Changelog
 
+## v9
+- White owl icon in the menu bar, with a red dot for alerts.
+- Menu bar icon updates now run on the main thread.
+
 ## v8
 - Six languages: English, Spanish, French, German, Italian and Portuguese.
 - Automatic updates from this repository (replaces installing from a ZIP).

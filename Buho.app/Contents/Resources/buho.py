@@ -14,7 +14,7 @@ if not CONFIG.exists():
     CONFIG.chmod(0o600)
 AGENT = Path.home() / "Library/LaunchAgents/local.buho.plist"
 PORT = 8765
-VERSION = "v8"
+VERSION = "v9"
 REPO = "https://raw.githubusercontent.com/kaoskinkae/buho/main/"
 FILES = ("Info.plist", "MacOS/Buho", "Resources/buho.py", "Resources/index.html",
          "Resources/icono.png", "Resources/Buho.icns")
@@ -388,11 +388,20 @@ class Handler(BaseHTTPRequestHandler):
         self.send(b"no", "text/plain", 404)   # sin claves: el panel muestra datos de ejemplo
 
 def icon_image(alert=False):
+    """Búho blanco para la barra de menús, con los ojos y el pico calados."""
     from PIL import Image, ImageDraw
-    img = Image.open(BASE / "icono.png").convert("RGBA").resize((128, 128), Image.LANCZOS)
+    img = Image.new("RGBA", (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    white, hole = (255, 255, 255, 255), (0, 0, 0, 0)
+    d.polygon([(60, 20), (200, 100), (70, 230)], fill=white)        # orejas
+    d.polygon([(452, 20), (312, 100), (442, 230)], fill=white)
+    d.ellipse((56, 70, 456, 500), fill=white)
+    for x in (172, 340):
+        d.ellipse((x - 74, 160, x + 74, 308), fill=hole)
+        d.ellipse((x - 30, 204, x + 30, 264), fill=white)
+    d.polygon([(214, 300), (298, 300), (256, 382)], fill=hole)
     if alert:
-        ImageDraw.Draw(img).ellipse((78, 74, 126, 122), fill=(220, 40, 40), outline="white", width=5)
-    return img
+        d.ellipse((322, 322, 508, 508), fill=(230, 40, 40, 255))
+    return img.resize((128, 128), Image.LANCZOS)
 
 def has_alert():
     return bool(state["error"]) or any(x["low"] for x in state["rooms"] + state["sensors"]) or \
@@ -530,7 +539,14 @@ def main():
         M(lambda i: tr("Salir"), quit_)))
     def ready(i):
         i.visible = True
-    threading.Thread(target=worker, args=(lambda: setattr(icon, "icon", icon_image(has_alert())),), daemon=True).start()
+    def refresh():                 # AppKit solo admite cambios desde el hilo principal
+        change = lambda: setattr(icon, "icon", icon_image(has_alert()))
+        try:
+            from PyObjCTools import AppHelper
+            AppHelper.callAfter(change)
+        except ImportError:
+            change()
+    threading.Thread(target=worker, args=(refresh,), daemon=True).start()
     if BASE.parent.name == "Contents":
         threading.Thread(target=update_loop, daemon=True).start()
     try:
