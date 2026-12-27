@@ -1,5 +1,8 @@
 # Changelog
 
+## v10
+- The owl tells you when a new version is available; you choose when to install it.
+
 ## v9
 - White owl icon in the menu bar, with a red dot for alerts.
 - Menu bar icon updates now run on the main thread.

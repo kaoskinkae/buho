@@ -19,7 +19,7 @@ Your home sensors on your Mac: temperature, humidity, doors, water and batteries
 - Two tabs: temperature/humidity, and doors, motion, vibration and water.
 - Charts for today, week, month and this year.
 - Red low-battery warnings, iPhone view on home Wi-Fi with a PIN.
-- Six languages and automatic updates from this repository.
+- Six languages and update notices from this repository, installed with one click.
 
 ## Install
 

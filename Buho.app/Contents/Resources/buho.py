@@ -14,7 +14,7 @@ if not CONFIG.exists():
     CONFIG.chmod(0o600)
 AGENT = Path.home() / "Library/LaunchAgents/local.buho.plist"
 PORT = 8765
-VERSION = "v9"
+VERSION = "v10"
 REPO = "https://raw.githubusercontent.com/kaoskinkae/buho/main/"
 FILES = ("Info.plist", "MacOS/Buho", "Resources/buho.py", "Resources/index.html",
          "Resources/icono.png", "Resources/Buho.icns")
@@ -342,12 +342,13 @@ class Handler(BaseHTTPRequestHandler):
             if code in LANGS: LANG_FILE.write_text(code)
             return self.send(b"ok", "text/plain")
         try:
-            self.send((update_now() or "").encode(), "text/plain")
+            action = look if self.path == "/api/revisar" else update_now
+            self.send((action() or "").encode(), "text/plain")
         except Exception as e:
             self.send(str(e)[:200].encode(), "text/plain; charset=utf-8", 500)
 
     def do_POST(self):
-        if self.path in ("/api/buscar", "/api/idioma"):
+        if self.path in ("/api/revisar", "/api/buscar", "/api/idioma"):
             return self.post_app()
         if self.path == "/api/claves":
             return self.save_keys()
@@ -387,7 +388,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps(r).encode(), "application/json")
         self.send(b"no", "text/plain", 404)   # sin claves: el panel muestra datos de ejemplo
 
-def icon_image(alert=False):
+def icon_image(alert=False, update=False):
     """Búho blanco para la barra de menús, con los ojos y el pico calados."""
     from PIL import Image, ImageDraw
     img = Image.new("RGBA", (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
@@ -399,6 +400,8 @@ def icon_image(alert=False):
         d.ellipse((x - 74, 160, x + 74, 308), fill=hole)
         d.ellipse((x - 30, 204, x + 30, 264), fill=white)
     d.polygon([(214, 300), (298, 300), (256, 382)], fill=hole)
+    if update:                                   # punto amarillo: hay versión nueva
+        d.ellipse((340, 4, 508, 172), fill=(255, 196, 0, 255))
     if alert:
         d.ellipse((322, 322, 508, 508), fill=(230, 40, 40, 255))
     return img.resize((128, 128), Image.LANCZOS)
@@ -447,10 +450,15 @@ def fetch(path):
 def number(version):
     return int(version.strip().lstrip("v"))
 
+def latest():
+    """La versión publicada, si es más nueva que esta."""
+    remote = fetch("version.txt").decode().strip()
+    return remote if number(remote) > number(VERSION) else None
+
 def check_update():
     """Instala la versión publicada si es más nueva. Devuelve cuál, o None."""
-    remote = fetch("version.txt").decode().strip()
-    if number(remote) <= number(VERSION):
+    remote = latest()
+    if not remote:
         return None
     sums = dict(line.split()[::-1] for line in fetch("SHA256SUMS").decode().splitlines() if line.strip())
     files = {}
@@ -479,14 +487,22 @@ def update_now():
             threading.Timer(2, restart).start()
         return version
 
-def update_loop():
-    time.sleep(20)
+def look():
+    """Solo mira y avisa: instalar lo decide la persona."""
+    version = latest()
+    state["update"] = version
+    if version:
+        notify_once("upd" + version, True, f"{tr('Nueva versión disponible')}: {version}")
+    return version
+
+def update_loop(on_change):
+    time.sleep(10)
     while True:
         try:
-            if update_now(): return
+            look(); on_change()
         except Exception as e:
             print("Actualización:", e, flush=True)
-        time.sleep(6 * 3600)
+        time.sleep(3600)
 
 def restart():
     """Cierra todos los procesos del búho y vuelve a abrir la app."""
@@ -536,11 +552,14 @@ def main():
         M(lambda i: tr("Ver desde el iPhone (wifi de casa)"), lambda: toggle_phone(), checked=lambda i: PHONE.exists()),
         M(lambda i: tr("Mostrar dirección y PIN"), lambda: show_phone(), visible=lambda i: PHONE.exists()),
         M(lambda i: tr("Abrir al iniciar sesión"), lambda: toggle_autostart(), checked=lambda i: AGENT.exists()),
+        M(lambda i: f"{tr('Instalar')} {state.get('update')}", lambda: update_now(), visible=lambda i: bool(state.get("update"))),
         M(lambda i: tr("Salir"), quit_)))
     def ready(i):
         i.visible = True
     def refresh():                 # AppKit solo admite cambios desde el hilo principal
-        change = lambda: setattr(icon, "icon", icon_image(has_alert()))
+        def change():
+            icon.icon = icon_image(has_alert(), bool(state.get("update")))
+            icon.update_menu()
         try:
             from PyObjCTools import AppHelper
             AppHelper.callAfter(change)
@@ -548,7 +567,7 @@ def main():
             change()
     threading.Thread(target=worker, args=(refresh,), daemon=True).start()
     if BASE.parent.name == "Contents":
-        threading.Thread(target=update_loop, daemon=True).start()
+        threading.Thread(target=update_loop, args=(refresh,), daemon=True).start()
     try:
         from AppKit import NSApplication
         NSApplication.sharedApplication().setActivationPolicy_(1)   # sin icono en el Dock

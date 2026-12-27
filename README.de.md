@@ -19,7 +19,7 @@ Deine Haussensoren auf dem Mac: Temperatur, Feuchte, Türen, Wasser und Batterie
 - Zwei Tabs: Temperatur/Feuchte sowie Türen, Bewegung, Erschütterung und Wasser.
 - Diagramme für heute, Woche, Monat und Jahr.
 - Rote Batteriewarnungen und Ansicht auf dem iPhone im Heim-WLAN mit PIN.
-- Sechs Sprachen und automatische Updates aus diesem Repository.
+- Sechs Sprachen und Update-Hinweise aus diesem Repository, Installation per Klick.
 
 ## Installation
 

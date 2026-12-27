@@ -19,7 +19,7 @@ I sensori di casa sul Mac: temperatura, umidità, porte, acqua e batterie.
 - Due schede: temperatura/umidità, e porte, movimento, vibrazione e acqua.
 - Grafici di oggi, settimana, mese e anno.
 - Avvisi rossi di batteria scarica e vista su iPhone col Wi-Fi di casa e PIN.
-- Sei lingue e aggiornamenti automatici da questo repository.
+- Sei lingue e avviso di nuova versione da questo repository, installabile con un clic.
 
 ## Installazione
 

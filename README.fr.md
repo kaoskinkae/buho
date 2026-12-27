@@ -19,7 +19,7 @@ Les capteurs de la maison sur votre Mac : température, humidité, portes, eau e
 - Deux onglets : température/humidité, et portes, mouvement, vibration et eau.
 - Graphiques du jour, de la semaine, du mois et de l’année.
 - Alertes de pile faible et affichage sur iPhone en Wi-Fi maison avec PIN.
-- Six langues et mises à jour automatiques depuis ce dépôt.
+- Six langues et avis de nouvelle version depuis ce dépôt, installée en un clic.
 
 ## Installation
 

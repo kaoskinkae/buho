@@ -19,7 +19,7 @@ Tus sensores de casa en el Mac: temperatura, humedad, puertas, agua y baterías.
 - Dos pestañas: temperatura/humedad, y puertas, movimiento, vibración y agua.
 - Gráficas de hoy, semana, mes y año en curso.
 - Avisos rojos de batería baja y vista en el iPhone por el wifi de casa con PIN.
-- Seis idiomas y actualización automática desde este repositorio.
+- Seis idiomas y aviso de versión nueva desde este repositorio, que se instala con un clic.
 
 ## Instalación
 
