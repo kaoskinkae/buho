@@ -14,6 +14,9 @@ Your home sensors on your Mac: temperature, humidity, doors, water and batteries
 
 *Screenshot with sample data*
 
+> **Main version: the native SwiftUI app.** [Download Buho-Swift.zip](https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip) · [Xcode project and Swift source](Swift/)
+> The instructions below about installing `Buho.zip` are for the older Python version.
+
 ## Features
 
 - Two tabs: temperature/humidity, and doors, motion, vibration and water.
@@ -41,7 +44,3 @@ Keys and history stay on your Mac.
 - It is **not an alarm**: readings are every few minutes and only while the Mac is awake. Keep SmartLife alerts on.
 - History starts when you install it (Tuya keeps about 7 days).
 - The Tuya trial plan expires and must be extended on their site.
-
-## Native version (SwiftUI)
-
-An Xcode project with Swift source is in [`Swift/`](Swift/).
