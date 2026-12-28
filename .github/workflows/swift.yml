@@ -1,0 +1,20 @@
+name: Build Swift app
+on:
+  push:
+    paths: ['Swift/**', '.github/workflows/swift.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: xcodebuild -project Swift/Buho.xcodeproj -target Buho -configuration Release SYMROOT="$PWD/build" ARCHS="x86_64 arm64" ONLY_ACTIVE_ARCH=NO build
+      - name: Zip
+        run: ditto -c -k --keepParent "build/Release/Buho Swift.app" Buho-Swift.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Buho-Swift
+          path: Buho-Swift.zip

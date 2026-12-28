@@ -1,0 +1,304 @@
+import Foundation
+import UserNotifications
+
+struct Room: Identifiable {
+    let id: String
+    let name: String
+    var temperature: Double
+    var humidity: Double?
+    var temperatureTrend: Double
+    var humidityTrend: Double
+    var battery: Int?
+    var low: Bool
+    var online: Bool
+}
+
+enum Kind {
+    case door, window, drawer, water, motion, vibration
+}
+
+struct Sensor: Identifiable {
+    let id: String
+    let name: String
+    var kind: Kind
+    var active: Bool?
+    var today: Int
+    var battery: Int?
+    var low: Bool
+    var online: Bool
+
+    var stateText: String {
+        guard let active else { return "—" }
+        switch kind {
+        case .motion: return L.t(active ? "Movimiento" : "En reposo")
+        case .vibration: return L.t(active ? "Vibración" : "En reposo")
+        case .water: return L.t(active ? "¡AGUA!" : "Seco")
+        case .door, .window: return L.t(active ? "Abierta" : "Cerrada")
+        case .drawer: return L.t(active ? "Abierto" : "Cerrado")
+        }
+    }
+
+    var symbol: String {
+        switch kind {
+        case .door: return "door.left.hand.closed"
+        case .window: return "window.vertical.closed"
+        case .drawer: return "archivebox"
+        case .water: return "drop.fill"
+        case .motion: return "figure.walk.motion"
+        case .vibration: return "waveform.path"
+        }
+    }
+}
+
+@MainActor
+final class Monitor: ObservableObject {
+    @Published var rooms: [Room] = []
+    @Published var sensors: [Sensor] = []
+    @Published var updated: Date?
+    @Published var error: String?
+    @Published var report: [String] = []
+    @Published var newVersion: String?
+
+    let history = History()
+    private var client: Tuya?
+    private var usedKeys = ""
+    private var scales: [String: Double] = [:]
+    private var imported: Set<String> = []
+    private var lastLog: [String: Date] = [:]
+    private var notified: Set<String> = []
+    private var loop: Task<Void, Never>?
+
+    private let temperatureCodes = ["va_temperature", "temp_current"]
+    private let humidityCodes = ["va_humidity", "humidity_value"]
+    private let contactCodes = ["doorcontact_state", "contact_state", "door_contact_state"]
+    private let waterCodes = ["watersensor_state", "water_sensor_state", "waterleak_state"]
+    private let motionCodes = ["pir", "shock_state"]
+
+    var hasKeys: Bool { Storage.keys != nil }
+
+    var hasAlert: Bool {
+        error != nil || rooms.contains { $0.low } || sensors.contains { $0.low || ($0.kind == .water && $0.active == true) }
+    }
+
+    init() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        start()
+        Task {
+            while !Task.isCancelled {
+                newVersion = await Updates.newer()
+                try? await Task.sleep(nanoseconds: 3_600_000_000_000)
+            }
+        }
+    }
+
+    /// Restarts the polling loop (also used after saving keys).
+    func start() {
+        loop?.cancel()
+        loop = Task {
+            while !Task.isCancelled {
+                var seconds = 5
+                if let keys = Storage.keys {
+                    seconds = max(60, keys.segundos ?? 150)
+                    if client == nil || usedKeys != keys.apiKey + keys.apiSecret {
+                        client = Tuya(keys: keys)
+                        usedKeys = keys.apiKey + keys.apiSecret
+                    }
+                    do {
+                        try await poll()
+                        error = nil
+                    } catch {
+                        if !Task.isCancelled {
+                            self.error = L.t("No se pudo leer SmartLife") + ": " + error.localizedDescription
+                            client = nil
+                        }
+                    }
+                }
+                try? await Task.sleep(nanoseconds: UInt64(seconds) * 1_000_000_000)
+            }
+        }
+    }
+
+    private func text(_ value: Any?) -> String {
+        guard let value else { return "" }
+        if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() {
+            return number.boolValue ? "true" : "false"
+        }
+        return "\(value)"
+    }
+
+    private func isActive(_ value: Any?) -> Bool {
+        ["true", "1", "alarm", "pir"].contains(text(value).lowercased())
+    }
+
+    private func notify(_ key: String, _ on: Bool, _ message: String) {
+        guard on else {
+            notified.remove(key)
+            return
+        }
+        guard notified.insert(key).inserted else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Buho"
+        content.body = message
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: key, content: content, trigger: nil))
+    }
+
+    private func scale(_ client: Tuya, _ id: String, _ code: String) async -> Double {
+        if let known = scales[id + code] { return known }
+        guard let result = try? await client.get("/v1.0/devices/\(id)/specification") as? [String: Any],
+              let status = result["status"] as? [[String: Any]] else { return 10 }
+        for entry in status {
+            guard let name = entry["code"] as? String, let values = entry["values"] as? String,
+                  let json = try? JSONSerialization.jsonObject(with: Data(values.utf8)) as? [String: Any],
+                  let exponent = json["scale"] as? Int else { continue }
+            scales[id + name] = pow(10, Double(exponent))
+        }
+        return scales[id + code] ?? 10
+    }
+
+    private func humidity(_ value: Double) -> Double { value > 100 ? value / 10 : value }
+
+    /// Imports the device log so quick openings between polls are not lost.
+    private func importLog(_ client: Tuya, _ id: String, days: Int, temperatureScale: Double) async {
+        let end = Int64(Date().timeIntervalSince1970 * 1000)
+        var query = ["type": "7", "size": "100", "query_type": "1",
+                     "start_time": String(end - Int64(days) * 86_400_000), "end_time": String(end)]
+        for _ in 0..<10 {
+            guard let result = try? await client.get("/v1.0/devices/\(id)/logs", query: query) as? [String: Any],
+                  let logs = result["logs"] as? [[String: Any]] else { return }
+            for log in logs {
+                guard let code = log["code"] as? String,
+                      let time = (log["event_time"] as? NSNumber)?.int64Value else { continue }
+                let value = text(log["value"])
+                if code == "shock_state" {
+                    history.event(id, time, true)
+                    history.event(id, time + 1, false)
+                } else if (contactCodes + waterCodes + motionCodes).contains(code) {
+                    history.event(id, time, isActive(value))
+                } else if temperatureCodes.contains(code), let number = Double(value) {
+                    history.reading(id, time, "t", number / temperatureScale)
+                } else if humidityCodes.contains(code), let number = Double(value) {
+                    history.reading(id, time, "h", humidity(number))
+                }
+            }
+            guard result["has_next"] as? Bool == true, let next = result["next_row_key"] as? String else { return }
+            query["start_row_key"] = next
+        }
+    }
+
+    private func poll() async throws {
+        guard let client else { return }
+        var devices: [[String: Any]] = []
+        var query = ["size": "50"]
+        while true {
+            let result = try await client.get("/v1.0/iot-01/associated-users/devices", query: query) as? [String: Any]
+            devices += result?["devices"] as? [[String: Any]] ?? []
+            guard result?["has_more"] as? Bool == true, let last = result?["last_row_key"] as? String else { break }
+            query["last_row_key"] = last
+        }
+
+        var newRooms: [Room] = []
+        var newSensors: [Sensor] = []
+        var lines: [String] = []
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let midnight = Int64(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970 * 1000)
+
+        for device in devices {
+            guard let id = device["id"] as? String else { continue }
+            let name = device["name"] as? String ?? id
+            let category = device["category"] as? String ?? "?"
+            var status = device["status"] as? [[String: Any]] ?? []
+            if status.isEmpty {
+                status = (try? await client.get("/v1.0/devices/\(id)/status") as? [[String: Any]]) ?? []
+            }
+            var values: [String: Any] = [:]
+            for entry in status {
+                if let code = entry["code"] as? String { values[code] = entry["value"] }
+            }
+            lines.append("\(name) [\(category)] " + values.map { "\($0.key)=\(text($0.value))" }.sorted().joined(separator: ", "))
+
+            var battery: Int?
+            var low = false
+            if let percent = ["battery_percentage", "va_battery", "battery"].lazy.compactMap({ values[$0] as? NSNumber }).first {
+                battery = percent.intValue
+                low = percent.intValue <= 20
+            } else if let level = values["battery_state"] as? String {
+                battery = ["low": 10, "middle": 50, "high": 100][level]
+                low = level == "low"
+            }
+            let online = device["online"] as? Bool ?? device["isOnline"] as? Bool ?? true
+
+            let temperatureCode = temperatureCodes.first { values[$0] != nil }
+            let stateCode = (contactCodes + waterCodes + motionCodes).first { values[$0] != nil }
+            guard temperatureCode != nil || stateCode != nil || category == "mcs" || category == "sj" else { continue }
+
+            var temperatureScale = 10.0
+            if let temperatureCode {
+                temperatureScale = await scale(client, id, temperatureCode)
+            }
+            if !imported.contains(id) {
+                await importLog(client, id, days: 7, temperatureScale: temperatureScale)
+                imported.insert(id)
+                lastLog[id] = Date()
+            }
+
+            if let temperatureCode, let raw = values[temperatureCode] as? NSNumber {
+                let temperature = raw.doubleValue / temperatureScale
+                let damp = humidityCodes.lazy.compactMap { values[$0] as? NSNumber }.first
+                    .map { self.humidity($0.doubleValue) }
+                if online {
+                    history.reading(id, now, "t", temperature)
+                    if let damp { history.reading(id, now, "h", damp) }
+                }
+                newRooms.append(Room(
+                    id: id, name: name, temperature: temperature, humidity: damp,
+                    temperatureTrend: history.trend(id, "t", temperature, now, minimum: 0.3),
+                    humidityTrend: damp.map { history.trend(id, "h", $0, now, minimum: 2) } ?? 0,
+                    battery: battery, low: low, online: online))
+            } else {
+                let lower = name.lowercased()
+                var kind: Kind = category == "sj" ? .water : .door
+                var active: Bool?
+                if let code = stateCode {
+                    let age = Date().timeIntervalSince(lastLog[id] ?? .distantPast)
+                    if code == "shock_state" {
+                        kind = .vibration
+                        if age >= 900 {
+                            await importLog(client, id, days: 1, temperatureScale: 10)
+                            lastLog[id] = Date()
+                        }
+                        active = history.lastActive(id).map { now - $0 < 900_000 } ?? false
+                    } else {
+                        let value = isActive(values[code])
+                        if waterCodes.contains(code) {
+                            kind = .water
+                        } else if code == "pir" {
+                            kind = .motion
+                        } else if lower.contains("ventana") || lower.contains("window") {
+                            kind = .window
+                        } else if lower.contains("caj") || lower.contains("drawer") {
+                            kind = .drawer
+                        }
+                        if history.lastState(id) != value || age > (code == "pir" ? 900 : 3600) {
+                            await importLog(client, id, days: 1, temperatureScale: 10)
+                            lastLog[id] = Date()
+                            if history.lastState(id) != value { history.event(id, now, value) }
+                        }
+                        active = value
+                    }
+                }
+                newSensors.append(Sensor(
+                    id: id, name: name, kind: kind, active: active,
+                    today: history.activations(id, since: midnight).count,
+                    battery: battery, low: low, online: online))
+                notify("on" + id, active == true, "\(name): " + (kind == .water ? L.t("Agua detectada") : newSensors.last!.stateText))
+            }
+            notify("bat" + id, low, L.t("Batería baja") + ": " + name)
+        }
+
+        rooms = newRooms.sorted { $0.name < $1.name }
+        sensors = newSensors
+        report = lines
+        updated = Date()
+    }
+}

@@ -1,0 +1,91 @@
+import Foundation
+import SQLite3
+
+private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+
+/// Readings and events in historial.db (same tables as the Python version).
+final class History {
+    private var db: OpaquePointer?
+
+    init() {
+        sqlite3_open(Storage.folder.appendingPathComponent("historial.db").path, &db)
+        sqlite3_busy_timeout(db, 2000)
+        run("create table if not exists lect(id text, ts integer, campo text, v real, primary key(id,ts,campo))")
+        run("create table if not exists ev(id text, ts integer, activo integer, primary key(id,ts))")
+    }
+
+    deinit { sqlite3_close(db) }
+
+    @discardableResult
+    private func run(_ sql: String, _ values: [Any] = []) -> [[Double?]] {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
+        defer { sqlite3_finalize(statement) }
+        for (offset, value) in values.enumerated() {
+            let index = Int32(offset + 1)
+            switch value {
+            case let text as String: sqlite3_bind_text(statement, index, text, -1, transient)
+            case let number as Int64: sqlite3_bind_int64(statement, index, number)
+            case let number as Double: sqlite3_bind_double(statement, index, number)
+            default: sqlite3_bind_null(statement, index)
+            }
+        }
+        var rows: [[Double?]] = []
+        while sqlite3_step(statement) == SQLITE_ROW {
+            rows.append((0..<sqlite3_column_count(statement)).map { column in
+                sqlite3_column_type(statement, column) == SQLITE_NULL ? nil : sqlite3_column_double(statement, column)
+            })
+        }
+        return rows
+    }
+
+    func reading(_ id: String, _ time: Int64, _ field: String, _ value: Double) {
+        run("insert or ignore into lect values(?,?,?,?)", [id, time, field, value])
+    }
+
+    func event(_ id: String, _ time: Int64, _ active: Bool) {
+        run("insert or ignore into ev values(?,?,?)", [id, time, Int64(active ? 1 : 0)])
+    }
+
+    func lastState(_ id: String) -> Bool? {
+        run("select activo from ev where id=? order by ts desc limit 1", [id]).first?.first.flatMap { $0 }.map { $0 == 1 }
+    }
+
+    func lastActive(_ id: String) -> Int64? {
+        run("select max(ts) from ev where id=? and activo=1", [id]).first?.first.flatMap { $0 }.map { Int64($0) }
+    }
+
+    /// Moments when a sensor goes from idle to active.
+    func activations(_ id: String, since: Int64) -> [Date] {
+        var previous = run("select activo from ev where id=? and ts<? order by ts desc limit 1", [id, since])
+            .first?.first.flatMap { $0 } ?? 0
+        var result: [Date] = []
+        for row in run("select ts,activo from ev where id=? and ts>=? order by ts", [id, since]) {
+            guard let time = row[0], let active = row[1] else { continue }
+            if active == 1 && previous == 0 {
+                result.append(Date(timeIntervalSince1970: time / 1000))
+            }
+            previous = active
+        }
+        return result
+    }
+
+    /// Change compared with one hour ago; 0 when it barely moved.
+    func trend(_ id: String, _ field: String, _ value: Double, _ now: Int64, minimum: Double) -> Double {
+        let old = run("select v from lect where id=? and campo=? and ts<=? and ts>? order by ts desc limit 1",
+                      [id, field, now - 3_600_000, now - 10_800_000]).first
+            ?? run("select v from lect where id=? and campo=? and ts>? and ts<=? order by ts limit 1",
+                   [id, field, now - 3_600_000, now - 600_000]).first
+        guard let previous = old?.first.flatMap({ $0 }) else { return 0 }
+        let difference = ((value - previous) * 10).rounded() / 10
+        return abs(difference) >= minimum ? difference : 0
+    }
+
+    func series(_ id: String, _ field: String, since: Int64, step: Int64) -> [(Date, Double)] {
+        run("select (ts/?)*?, avg(v) from lect where id=? and campo=? and ts>=? group by ts/? order by 1",
+            [step, step, id, field, since, step]).compactMap { row in
+            guard let time = row[0], let value = row[1] else { return nil }
+            return (Date(timeIntervalSince1970: time / 1000), value)
+        }
+    }
+}
