@@ -11,5 +11,7 @@ xcodebuild -project Buho.xcodeproj -target Buho -configuration Release build
 It shares keys and history with the Python version (`~/Library/Application Support/Buho`).
 Run only one of the two at a time, or they will use twice the Tuya API quota.
 
-Not ported yet: viewing the panel on iPhone and in-app installation of updates
-(it opens the Releases page instead).
+The panel can also be opened from an iPhone on the home Wi-Fi (port 8766, protected by a PIN).
+
+Updates: the app installs the latest GitHub release when it is newer and has a `Buho-Swift.zip`
+file (built by the "Build Swift app" workflow).

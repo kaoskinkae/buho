@@ -57,7 +57,9 @@ final class Monitor: ObservableObject {
     @Published var updated: Date?
     @Published var error: String?
     @Published var report: [String] = []
-    @Published var newVersion: String?
+    @Published var newVersion: Updates.Release?
+    @Published var updating = false
+    @Published var updateError: String?
 
     let history = History()
     private var client: Tuya?
@@ -74,6 +76,20 @@ final class Monitor: ObservableObject {
     private let waterCodes = ["watersensor_state", "water_sensor_state", "waterleak_state"]
     private let motionCodes = ["pir", "shock_state"]
 
+    func install() {
+        guard let release = newVersion, !updating else { return }
+        updating = true
+        updateError = nil
+        Task {
+            do {
+                try await Updates.install(release)
+            } catch {
+                updateError = L.t("No se pudo actualizar.") + " " + error.localizedDescription
+            }
+            updating = false
+        }
+    }
+
     var hasKeys: Bool { Storage.keys != nil }
 
     var hasAlert: Bool {
@@ -85,7 +101,10 @@ final class Monitor: ObservableObject {
         start()
         Task {
             while !Task.isCancelled {
-                newVersion = await Updates.newer()
+                if let release = await Updates.newer() {
+                    newVersion = release
+                    notify("upd\(release.number)", true, L.t("Nueva versión disponible") + ": v\(release.number)")
+                }
                 try? await Task.sleep(nanoseconds: 3_600_000_000_000)
             }
         }

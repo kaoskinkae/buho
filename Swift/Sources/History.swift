@@ -70,6 +70,15 @@ final class History {
         return result
     }
 
+    /// Last 20 state changes as [time, active].
+    func events(_ id: String, since: Int64) -> [[Int64]] {
+        run("select ts,activo from ev where id=? and ts>=? order by ts desc limit 20", [id, since])
+            .reversed().compactMap { row in
+                guard let time = row[0], let active = row[1] else { return nil }
+                return [Int64(time), Int64(active)]
+            }
+    }
+
     /// Change compared with one hour ago; 0 when it barely moved.
     func trend(_ id: String, _ field: String, _ value: Double, _ now: Int64, minimum: Double) -> Double {
         let old = run("select v from lect where id=? and campo=? and ts<=? and ts>? order by ts desc limit 1",

@@ -56,6 +56,9 @@ struct MenuView: View {
                 try? wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
                 atLogin = SMAppService.mainApp.status == .enabled
             }))
+        if let release = monitor.newVersion {
+            Button(L.t("Instalar") + " v\(release.number)") { monitor.install() }
+        }
         Divider()
         Button(L.t("Salir")) { NSApp.terminate(nil) }
     }
@@ -64,11 +67,18 @@ struct MenuView: View {
 @main
 struct BuhoApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @StateObject private var monitor = Monitor()
+    @StateObject private var monitor: Monitor
+    @StateObject private var phone: Phone
+
+    init() {
+        let monitor = Monitor()
+        _monitor = StateObject(wrappedValue: monitor)
+        _phone = StateObject(wrappedValue: Phone(monitor: monitor))
+    }
 
     var body: some Scene {
         Window("Buho", id: "main") {
-            ContentView().environmentObject(monitor)
+            ContentView().environmentObject(monitor).environmentObject(phone)
         }
         .windowResizability(.contentSize)
 

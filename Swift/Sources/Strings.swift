@@ -19,6 +19,9 @@ enum L {
 
     // en, fr, de, it, pt
     private static let table: [String: [String]] = [
+        "Activar": ["Turn on", "Activer", "Einschalten", "Attiva", "Ativar"],
+        "Desactivar": ["Turn off", "Désactiver", "Ausschalten", "Disattiva", "Desativar"],
+        "Mueve la app a Aplicaciones y ábrela desde allí.": ["Move the app to Applications and open it from there.", "Déplacez l’app dans Applications et ouvrez-la depuis là.", "Verschiebe die App nach Programme und öffne sie dort.", "Sposta l’app in Applicazioni e aprila da lì.", "Mova a app para Aplicações e abra-a a partir daí."],
         "Temperatura y humedad": ["Temperature & humidity", "Température et humidité", "Temperatur & Feuchte", "Temperatura e umidità", "Temperatura e humidade"],
         "Puertas y agua": ["Doors & water", "Portes et eau", "Türen & Wasser", "Porte e acqua", "Portas e água"],
         "Temperatura": ["Temperature", "Température", "Temperatur", "Temperatura", "Temperatura"],

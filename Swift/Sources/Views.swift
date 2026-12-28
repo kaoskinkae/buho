@@ -1,4 +1,5 @@
 import Charts
+import ServiceManagement
 import SwiftUI
 
 enum Period: String, CaseIterable, Identifiable {
@@ -81,7 +82,9 @@ struct Card<Content: View>: View {
 struct ContentView: View {
     @EnvironmentObject var monitor: Monitor
     @AppStorage("idioma") private var language = L.code
-    @Environment(\.openURL) private var openURL
+    @EnvironmentObject var phone: Phone
+    @State private var showPhone = false
+    @State private var atLogin = SMAppService.mainApp.status == .enabled
     @State private var tab = 0
     @State private var selection: Selection?
     @State private var showKeys = false
@@ -109,11 +112,19 @@ struct ContentView: View {
                     ForEach(monitor.sensors) { sensor in sensorCard(sensor) }
                 }
             }
+            Toggle(L.t("Abrir al iniciar sesión"), isOn: Binding(
+                get: { atLogin },
+                set: { wanted in
+                    try? wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                    atLogin = SMAppService.mainApp.status == .enabled
+                }))
+                .font(.caption)
         }
         .padding(12)
         .frame(width: 680)
         .fixedSize(horizontal: false, vertical: true)
         .id(language)
+        .sheet(isPresented: $showPhone) { PhoneView().environmentObject(phone) }
         .sheet(item: $selection) { DetailView(selection: $0).environmentObject(monitor) }
         .sheet(isPresented: $showKeys) { KeysView().environmentObject(monitor) }
         .sheet(isPresented: $showReport) { ReportView(lines: monitor.report) }
@@ -142,6 +153,7 @@ struct ContentView: View {
             }
             .labelsHidden()
             .frame(width: 70)
+            Button("📱 iPhone") { showPhone = true }
             Button("⚙️ " + L.t("Claves")) { showKeys = true }
             Button(L.t("Informe")) { showReport = true }
             Button { monitor.start() } label: { Image(systemName: "arrow.clockwise").font(.title2) }
@@ -152,10 +164,16 @@ struct ContentView: View {
     @ViewBuilder private var warnings: some View {
         if let version = monitor.newVersion {
             HStack {
-                Text("🦉 " + L.t("Nueva versión disponible") + ": " + version)
+                Text("🦉 " + L.t("Nueva versión disponible") + ": v\(version.number)")
                 Spacer()
-                Button(L.t("Descargar")) { openURL(Updates.download) }.buttonStyle(.borderedProminent)
+                if monitor.updating { ProgressView().controlSize(.small) }
+                Button(L.t("Instalar")) { monitor.install() }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(monitor.updating)
             }
+        }
+        if let error = monitor.updateError {
+            Text(error).foregroundStyle(.red)
         }
         if let error = monitor.error {
             Text(error).foregroundStyle(.red)
@@ -333,5 +351,35 @@ struct ReportView: View {
         }
         .padding(16)
         .frame(width: 520, height: 360)
+    }
+}
+
+struct PhoneView: View {
+    @EnvironmentObject var phone: Phone
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L.t("Ver desde el iPhone (wifi de casa)")).font(.headline)
+            if let access = phone.access {
+                Text(L.t("En el iPhone, con el wifi de casa, abre Safari y escribe:"))
+                Text(phone.address).font(.title3.bold()).textSelection(.enabled)
+                Text("PIN: \(access.pin)").font(.title2.bold())
+            }
+            if let failure = phone.failure {
+                Text(failure).foregroundStyle(.red)
+            }
+            HStack {
+                if phone.access == nil {
+                    Button(L.t("Activar")) { phone.enable() }.buttonStyle(.borderedProminent)
+                } else {
+                    Button(L.t("Desactivar")) { phone.disable() }
+                }
+                Spacer()
+                Button(L.t("Cerrar")) { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+        }
+        .padding(16)
+        .frame(width: 360)
     }
 }
