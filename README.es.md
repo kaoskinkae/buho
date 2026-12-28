@@ -23,14 +23,7 @@ Tus sensores de casa en el Mac: temperatura, humedad, puertas, agua y baterías.
 
 ## Instalación
 
-Descomprime **Buho-Swift.zip**, mueve **Buho Swift.app** a Aplicaciones y ábrela. Busca el búho en la barra de menús. Usa una sola versión a la vez para evitar duplicar las consultas a Tuya.
-
-### Python · [Buho.zip](https://github.com/kaoskinkae/buho/raw/main/Buho.zip) · macOS Tahoe / Intel
-
-1. Instala Python 3 desde [python.org](https://www.python.org/downloads/macos/).
-2. Descomprime y arrastra **Buho.app** a Aplicaciones.
-3. Ábrela. No está firmada: Ajustes del Sistema → Privacidad y seguridad → **Abrir igualmente**.
-4. La primera vez necesita Internet y tarda unos minutos.
+Descomprime **Buho-Swift.zip**, mueve **Buho Swift.app** a Aplicaciones y ábrela. Busca el búho en la barra de menús.
 
 ## Conectar tus sensores SmartLife
 

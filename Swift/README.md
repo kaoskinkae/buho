@@ -8,8 +8,7 @@ Open `Buho.xcodeproj` in Xcode and press Run, or from Terminal:
 xcodebuild -project Buho.xcodeproj -target Buho -configuration Release build
 ```
 
-It shares keys and history with the Python version (`~/Library/Application Support/Buho`).
-Run only one of the two at a time, or they will use twice the Tuya API quota.
+Keys and history are stored in `~/Library/Application Support/Buho`.
 
 The panel can also be opened from an iPhone on the home Wi-Fi (port 8766, protected by a PIN).
 

@@ -23,14 +23,7 @@ Les capteurs de la maison sur votre Mac : température, humidité, portes, eau e
 
 ## Installation
 
-Décompressez **Buho-Swift.zip**, déplacez **Buho Swift.app** dans Applications et ouvrez-la. Cherchez le hibou dans la barre des menus. Utilisez une seule version à la fois.
-
-### Python · [Buho.zip](https://github.com/kaoskinkae/buho/raw/main/Buho.zip) · macOS Tahoe / Intel
-
-1. Installez Python 3 depuis [python.org](https://www.python.org/downloads/macos/).
-2. Décompressez et glissez **Buho.app** dans Applications.
-3. Ouvrez-la. Elle n’est pas signée : Réglages Système → Confidentialité et sécurité → **Ouvrir quand même**.
-4. Le premier lancement nécessite Internet et dure quelques minutes.
+Décompressez **Buho-Swift.zip**, déplacez **Buho Swift.app** dans Applications et ouvrez-la. Cherchez le hibou dans la barre des menus.
 
 ## Connecter vos capteurs SmartLife
 
