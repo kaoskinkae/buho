@@ -6,8 +6,9 @@
 <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>Buho</string>
-<key>CFBundleShortVersionString</key><string>12.0</string>
-<key>CFBundleVersion</key><string>12</string>
-<key>NSLocalNetworkUsageDescription</key><string>Buho shows your panel on the iPhone over your home Wi-Fi.</string>
+<key>CFBundleShortVersionString</key><string>13.0</string>
+<key>CFBundleVersion</key><string>13</string>
+<key>NSBonjourServices</key><array><string>_buho-link._tcp</string></array>
+<key>NSLocalNetworkUsageDescription</key><string>Búho uses your local network to discover linked Macs and serve the optional web panel.</string>
 <key>LSMinimumSystemVersion</key><string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 </dict></plist>

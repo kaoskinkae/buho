@@ -7,8 +7,8 @@ private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 final class History {
     private var db: OpaquePointer?
 
-    init() {
-        sqlite3_open(Storage.folder.appendingPathComponent("historial.db").path, &db)
+    init(folder: URL = Storage.folder) {
+        sqlite3_open(folder.appendingPathComponent("historial.db").path, &db)
         sqlite3_busy_timeout(db, 2000)
         run("create table if not exists lect(id text, ts integer, campo text, v real, primary key(id,ts,campo))")
         run("create table if not exists ev(id text, ts integer, activo integer, primary key(id,ts))")
@@ -96,5 +96,90 @@ final class History {
             guard let time = row[0], let value = row[1] else { return nil }
             return (Date(timeIntervalSince1970: time / 1000), value)
         }
+    }
+}
+
+struct LinkCursor: Codable, Equatable {
+    var readings: Int64 = 0
+    var events: Int64 = 0
+}
+
+struct LinkRow: Codable {
+    let id: String
+    let time: Int64
+    let field: String
+    let value: Double
+}
+
+struct LinkBatch: Codable {
+    var cursor: LinkCursor
+    var rows: [LinkRow] = []
+    var more = false
+}
+
+extension History {
+    // The database identity and checkpoints survive a restart, but not a fresh database.
+    func linkIdentity() -> String {
+        run("create table if not exists link_identity(id text primary key)")
+        run("create table if not exists link_cursor(peer text primary key, r integer, e integer)")
+        if run("select count(*) from link_identity").first?.first == 0 {
+            run("insert into link_identity values(?)", [UUID().uuidString])
+        }
+        var stmt: OpaquePointer?
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_prepare_v2(db, "select id from link_identity", -1, &stmt, nil) == SQLITE_OK,
+              sqlite3_step(stmt) == SQLITE_ROW, let id = sqlite3_column_text(stmt, 0) else { return UUID().uuidString }
+        return String(cString: id)
+    }
+
+    func checkpoint(_ peer: String) -> LinkCursor {
+        guard let row = run("select r,e from link_cursor where peer=?", [peer]).first,
+              let r = row[0], let e = row[1] else { return LinkCursor() }
+        return LinkCursor(readings: Int64(r), events: Int64(e))
+    }
+
+    // Scan insertion order, including Tuya logs inserted later with older timestamps.
+    func page(after cursor: LinkCursor, devices: Set<String>) -> LinkBatch {
+        var batch = LinkBatch(cursor: cursor)
+        guard !devices.isEmpty else { return batch }
+        for events in [false, true] {
+            let sql = events ? "select rowid,id,ts,'event',activo from ev" : "select rowid,id,ts,campo,v from lect"
+            var stmt: OpaquePointer?
+            defer { sqlite3_finalize(stmt) }
+            guard sqlite3_prepare_v2(db, sql + " where rowid>? order by rowid limit 512", -1, &stmt, nil) == SQLITE_OK else { continue }
+            sqlite3_bind_int64(stmt, 1, events ? cursor.events : cursor.readings)
+            var count = 0
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                count += 1
+                let index = sqlite3_column_int64(stmt, 0)
+                if events { batch.cursor.events = index } else { batch.cursor.readings = index }
+                guard let raw = sqlite3_column_text(stmt, 1), let field = sqlite3_column_text(stmt, 3) else { continue }
+                let id = String(cString: raw)
+                guard devices.contains(id) else { continue }
+                batch.rows.append(LinkRow(id: id, time: sqlite3_column_int64(stmt, 2),
+                                          field: String(cString: field), value: sqlite3_column_double(stmt, 4)))
+            }
+            if count == 512 { batch.more = true }
+        }
+        return batch
+    }
+
+    func merge(_ batch: LinkBatch, from peer: String) -> Bool {
+        guard batch.rows.count <= 1024, sqlite3_exec(db, "begin immediate", nil, nil, nil) == SQLITE_OK else { return false }
+        var committed = false
+        defer { if !committed { run("rollback") } }
+        for row in batch.rows {
+            guard row.time > 0, row.id.utf8.count <= 256, row.value.isFinite else { return false }
+            switch row.field {
+            case "event": event(row.id, row.time, row.value == 1)
+            case "t", "h": reading(row.id, row.time, row.field, row.value)
+            default: return false
+            }
+            guard sqlite3_errcode(db) == SQLITE_OK else { return false }
+        }
+        run("insert or replace into link_cursor values(?,?,?)", [peer, batch.cursor.readings, batch.cursor.events])
+        guard sqlite3_errcode(db) == SQLITE_OK else { return false }
+        committed = sqlite3_exec(db, "commit", nil, nil, nil) == SQLITE_OK
+        return committed
     }
 }

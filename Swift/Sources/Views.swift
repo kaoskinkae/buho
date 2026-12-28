@@ -83,6 +83,7 @@ struct ContentView: View {
     @EnvironmentObject var monitor: Monitor
     @AppStorage("idioma") private var language = L.code
     @EnvironmentObject var phone: Phone
+    @State private var showLink = false
     @State private var showPhone = false
     @State private var atLogin = SMAppService.mainApp.status == .enabled
     @State private var tab = 0
@@ -112,18 +113,23 @@ struct ContentView: View {
                     ForEach(monitor.sensors) { sensor in sensorCard(sensor) }
                 }
             }
-            Toggle(L.t("Abrir al iniciar sesión"), isOn: Binding(
-                get: { atLogin },
-                set: { wanted in
-                    try? wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-                    atLogin = SMAppService.mainApp.status == .enabled
-                }))
-                .font(.caption)
+            HStack {
+                LinkButton(link: monitor.link) { showLink = true }
+                Spacer()
+                Toggle(L.t("Abrir al iniciar sesión"), isOn: Binding(
+                    get: { atLogin },
+                    set: { wanted in
+                        try? wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                        atLogin = SMAppService.mainApp.status == .enabled
+                    }))
+                    .font(.caption)
+            }
         }
         .padding(12)
         .frame(width: 680)
         .fixedSize(horizontal: false, vertical: true)
         .id(language)
+        .sheet(isPresented: $showLink) { LinkView(link: monitor.link).environmentObject(monitor) }
         .sheet(isPresented: $showPhone) { PhoneView().environmentObject(phone) }
         .sheet(item: $selection) { DetailView(selection: $0).environmentObject(monitor) }
         .sheet(isPresented: $showKeys) { KeysView().environmentObject(monitor) }
@@ -327,7 +333,7 @@ struct KeysView: View {
         }
         do {
             try Storage.save(Keys(apiKey: id, apiSecret: hidden))
-            monitor.start()
+            monitor.configureLink(UserDefaults.standard.bool(forKey: "buhoLink"))
             dismiss()
         } catch {
             message = error.localizedDescription

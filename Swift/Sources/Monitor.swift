@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-struct Room: Identifiable {
+struct Room: Identifiable, Codable {
     let id: String
     let name: String
     var temperature: Double
@@ -13,11 +13,11 @@ struct Room: Identifiable {
     var online: Bool
 }
 
-enum Kind {
+enum Kind: String, Codable {
     case door, window, drawer, water, motion, vibration
 }
 
-struct Sensor: Identifiable {
+struct Sensor: Identifiable, Codable {
     let id: String
     let name: String
     var kind: Kind
@@ -62,6 +62,9 @@ final class Monitor: ObservableObject {
     @Published var updateError: String?
 
     let history = History()
+    lazy var link = BuhoLink(history: history)
+    private var configuredProject: String?
+    private var discovering = false
     private var client: Tuya?
     private var usedKeys = ""
     private var scales: [String: Double] = [:]
@@ -98,7 +101,22 @@ final class Monitor: ObservableObject {
 
     init() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-        start()
+        link.onRoleChange = { [weak self] in self?.start() }
+        link.onSnapshot = { [weak self] snapshot in
+            guard let self else { return }
+            self.rooms = snapshot.rooms
+            self.sensors = snapshot.sensors
+            self.updated = snapshot.updated
+            self.error = nil
+            for sensor in snapshot.sensors {
+                self.notify("on" + sensor.id, sensor.active == true, sensor.name + ": " + sensor.stateText)
+                self.notify("bat" + sensor.id, sensor.low, L.t("Batería baja") + ": " + sensor.name)
+            }
+            for room in snapshot.rooms {
+                self.notify("bat" + room.id, room.low, L.t("Batería baja") + ": " + room.name)
+            }
+        }
+        configureLink(UserDefaults.standard.bool(forKey: "buhoLink"))
         Task {
             while !Task.isCancelled {
                 if let release = await Updates.newer() {
@@ -110,10 +128,43 @@ final class Monitor: ObservableObject {
         }
     }
 
-    /// Restarts the polling loop (also used after saving keys).
+    func configureLink(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: "buhoLink")
+        let keys = Storage.keys
+        let project = keys.map { $0.apiKey + "/" + ($0.apiRegion ?? "eu") }
+        if project != configuredProject {
+            rooms = []
+            sensors = []
+            updated = nil
+            report = []
+            imported.removeAll()
+            scales.removeAll()
+            lastLog.removeAll()
+            notified.removeAll()
+            configuredProject = project
+        }
+        error = nil
+        client = nil
+        link.local = nil
+        link.configure(enabled ? keys : nil)
+        link.healthy = true
+        discovering = link.enabled
+        start()
+    }
+
+    /// The follower keeps the latest snapshot until a new leader supplies one.
     func start() {
         loop?.cancel()
+        guard link.direct else {
+            if updated == nil { error = L.t("Sincronizando…") }
+            report = ["Búho Link · " + (link.peers[link.leader] ?? "Mac")]
+            return
+        }
         loop = Task {
+            if discovering {
+                discovering = false
+                try? await Task.sleep(for: .seconds(5))
+            }
             while !Task.isCancelled {
                 var seconds = 5
                 if let keys = Storage.keys {
@@ -124,11 +175,17 @@ final class Monitor: ObservableObject {
                     }
                     do {
                         try await poll()
+                        try Task.checkCancellation()
                         error = nil
+                        if let updated {
+                            link.local = LinkSnapshot(rooms: rooms, sensors: sensors, updated: updated)
+                        }
+                        link.healthy = true
                     } catch {
                         if !Task.isCancelled {
                             self.error = L.t("No se pudo leer SmartLife") + ": " + error.localizedDescription
                             client = nil
+                            link.healthy = false
                         }
                     }
                 }
@@ -185,6 +242,7 @@ final class Monitor: ObservableObject {
         for _ in 0..<10 {
             guard let result = try? await client.get("/v1.0/devices/\(id)/logs", query: query) as? [String: Any],
                   let logs = result["logs"] as? [[String: Any]] else { return }
+            guard !Task.isCancelled else { return }
             for log in logs {
                 guard let code = log["code"] as? String,
                       let time = (log["event_time"] as? NSNumber)?.int64Value else { continue }
@@ -211,6 +269,7 @@ final class Monitor: ObservableObject {
         var query = ["size": "50"]
         while true {
             let result = try await client.get("/v1.0/iot-01/associated-users/devices", query: query) as? [String: Any]
+            try Task.checkCancellation()
             devices += result?["devices"] as? [[String: Any]] ?? []
             guard result?["has_more"] as? Bool == true, let last = result?["last_row_key"] as? String else { break }
             query["last_row_key"] = last
@@ -223,6 +282,7 @@ final class Monitor: ObservableObject {
         let midnight = Int64(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970 * 1000)
 
         for device in devices {
+            try Task.checkCancellation()
             guard let id = device["id"] as? String else { continue }
             let name = device["name"] as? String ?? id
             let category = device["category"] as? String ?? "?"
@@ -255,8 +315,10 @@ final class Monitor: ObservableObject {
             if let temperatureCode {
                 temperatureScale = await scale(client, id, temperatureCode)
             }
+            try Task.checkCancellation()
             if !imported.contains(id) {
                 await importLog(client, id, days: 7, temperatureScale: temperatureScale)
+                try Task.checkCancellation()
                 imported.insert(id)
                 lastLog[id] = Date()
             }
@@ -310,11 +372,13 @@ final class Monitor: ObservableObject {
                     id: id, name: name, kind: kind, active: active,
                     today: history.activations(id, since: midnight).count,
                     battery: battery, low: low, online: online))
+                try Task.checkCancellation()
                 notify("on" + id, active == true, "\(name): " + (kind == .water ? L.t("Agua detectada") : newSensors.last!.stateText))
             }
             notify("bat" + id, low, L.t("Batería baja") + ": " + name)
         }
 
+        try Task.checkCancellation()
         rooms = newRooms.sorted { $0.name < $1.name }
         sensors = newSensors
         report = lines

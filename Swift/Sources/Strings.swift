@@ -19,6 +19,22 @@ enum L {
 
     // en, fr, de, it, pt
     private static let table: [String: [String]] = [
+        "Red local": ["Local network", "Réseau local", "Lokales Netzwerk", "Rete locale", "Rede local"],
+        "Actívalo en cada Mac con las mismas claves de Tuya para compartir lecturas e historial.": ["Enable this on each Mac with the same Tuya keys to share readings and history.", "Activez cette option sur chaque Mac avec les mêmes clés Tuya pour partager les mesures et l’historique.", "Aktiviere die Funktion auf jedem Mac mit denselben Tuya-Schlüsseln, um Messwerte und Verlauf zu teilen.", "Attivalo su ogni Mac con le stesse chiavi Tuya per condividere letture e cronologia.", "Ative em cada Mac com as mesmas chaves Tuya para partilhar leituras e histórico."],
+        "Este Mac": ["This Mac", "Ce Mac", "Dieser Mac", "Questo Mac", "Este Mac"],
+        "Buscando otros equipos…": ["Looking for other Macs…", "Recherche d’autres Mac…", "Andere Macs werden gesucht…", "Ricerca di altri Mac…", "A procurar outros Mac…"],
+        "Sincronizando…": ["Syncing…", "Synchronisation…", "Synchronisieren…", "Sincronizzazione…", "A sincronizar…"],
+        "Error de sincronización": ["Sync failed", "Échec de la synchronisation", "Synchronisierung fehlgeschlagen", "Sincronizzazione non riuscita", "Erro de sincronização"],
+        "Consulta Tuya": ["Polling Tuya", "Interroge Tuya", "Fragt Tuya ab", "Interroga Tuya", "Consulta a Tuya"],
+        "Recibe datos": ["Receiving data", "Reçoit les données", "Empfängt Daten", "Riceve dati", "Recebe dados"],
+        "Importar": ["Import", "Importer", "Importieren", "Importa", "Importar"],
+        "Exportar": ["Export", "Exporter", "Exportieren", "Esporta", "Exportar"],
+        "Configura las claves primero.": ["Set up your keys first.", "Configurez d’abord vos clés.", "Richte zuerst die Schlüssel ein.", "Configura prima le chiavi.", "Configure primeiro as chaves."],
+        "La importación sustituirá las claves actuales.": ["Importing will replace your current keys.", "L’importation remplacera vos clés actuelles.", "Der Import ersetzt deine aktuellen Schlüssel.", "L’importazione sostituirà le chiavi attuali.", "A importação substituirá as chaves atuais."],
+        "Contraseña (mínimo 12 caracteres)": ["Password (at least 12 characters)", "Mot de passe (12 caractères minimum)", "Passwort (mindestens 12 Zeichen)", "Password (minimo 12 caratteri)", "Palavra-passe (mínimo de 12 caracteres)"],
+        "Repetir contraseña": ["Repeat password", "Répéter le mot de passe", "Passwort wiederholen", "Ripeti password", "Repetir palavra-passe"],
+        "Listo": ["Done", "Terminé", "Fertig", "Fatto", "Concluído"],
+        "Comprueba el archivo y la contraseña.": ["Check your file and password.", "Vérifiez le fichier et le mot de passe.", "Prüfe Datei und Passwort.", "Controlla il file e la password.", "Verifique o ficheiro e a palavra-passe."],
         "Activar": ["Turn on", "Activer", "Einschalten", "Attiva", "Ativar"],
         "Desactivar": ["Turn off", "Désactiver", "Ausschalten", "Disattiva", "Desativar"],
         "Mueve la app a Aplicaciones y ábrela desde allí.": ["Move the app to Applications and open it from there.", "Déplacez l’app dans Applications et ouvrez-la depuis là.", "Verschiebe die App nach Programme und öffne sie dort.", "Sposta l’app in Applicazioni e aprila da lì.", "Mova a app para Aplicações e abra-a a partir daí."],

@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test iPhone panel
         run: node Swift/Tests/panel.mjs
+      - name: Test Link election, history and key archives
+        run: bash Swift/Tests/link.sh
       - name: Build
         run: xcodebuild -project Swift/Buho.xcodeproj -target Buho -configuration Release SYMROOT="$PWD/build" ARCHS="x86_64 arm64" ONLY_ACTIVE_ARCH=NO build
       - name: Zip
