@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import UserNotifications
 
 struct Room: Identifiable, Codable {
@@ -55,6 +56,10 @@ final class Monitor: ObservableObject {
     @Published var rooms: [Room] = []
     @Published var sensors: [Sensor] = []
     @Published var updated: Date?
+    @Published var nextPoll: Date?
+    @Published var cached = false
+    private var backfill: Task<Void, Never>?
+    private var cache: ReadingCache?
     @Published var error: String?
     @Published var report: [String] = []
     @Published var newVersion: Updates.Release?
@@ -78,6 +83,25 @@ final class Monitor: ObservableObject {
     private let contactCodes = ["doorcontact_state", "contact_state", "door_contact_state"]
     private let waterCodes = ["watersensor_state", "water_sensor_state", "waterleak_state"]
     private let motionCodes = ["pir", "shock_state"]
+
+    @Published private(set) var checking = false
+    @Published private(set) var checkFailed = false
+
+    func checkUpdates(manual: Bool) async {
+        guard !checking, !updating else { return }
+        checking = true
+        checkFailed = false
+        if manual { updateError = nil }
+        defer { checking = false }
+        do {
+            newVersion = try await Updates.newer()
+            if !manual, let release = newVersion {
+                notify("upd\(release.number)", true, L.t("Nueva versión disponible") + ": v\(release.number)")
+            }
+        } catch {
+            checkFailed = true
+        }
+    }
 
     func install() {
         guard let release = newVersion, !updating else { return }
@@ -107,6 +131,9 @@ final class Monitor: ObservableObject {
             self.rooms = snapshot.rooms
             self.sensors = snapshot.sensors
             self.updated = snapshot.updated
+            self.cached = false
+            self.nextPoll = snapshot.nextPoll
+            self.cache?.save(snapshot)
             self.error = nil
             for sensor in snapshot.sensors {
                 self.notify("on" + sensor.id, sensor.active == true, sensor.name + ": " + sensor.stateText)
@@ -119,10 +146,7 @@ final class Monitor: ObservableObject {
         configureLink(UserDefaults.standard.bool(forKey: "buhoLink"))
         Task {
             while !Task.isCancelled {
-                if let release = await Updates.newer() {
-                    newVersion = release
-                    notify("upd\(release.number)", true, L.t("Nueva versión disponible") + ": v\(release.number)")
-                }
+                await checkUpdates(manual: false)
                 try? await Task.sleep(nanoseconds: 3_600_000_000_000)
             }
         }
@@ -142,6 +166,14 @@ final class Monitor: ObservableObject {
             lastLog.removeAll()
             notified.removeAll()
             configuredProject = project
+            cache = project.map { ReadingCache(project: $0, folder: Storage.folder) }
+            cached = false
+            if let saved = cache?.load() {
+                rooms = saved.rooms
+                sensors = saved.sensors
+                updated = saved.updated
+                cached = true
+            }
         }
         error = nil
         client = nil
@@ -155,15 +187,19 @@ final class Monitor: ObservableObject {
     /// The follower keeps the latest snapshot until a new leader supplies one.
     func start() {
         loop?.cancel()
+        backfill?.cancel()
+        backfill = nil
         guard link.direct else {
+            if report.first?.hasPrefix("Búho Link") != true { nextPoll = nil }
             if updated == nil { error = L.t("Sincronizando…") }
             report = ["Búho Link · " + (link.peers[link.leader] ?? "Mac")]
             return
         }
+        nextPoll = nil
         loop = Task {
             if discovering {
                 discovering = false
-                try? await Task.sleep(for: .seconds(5))
+                try? await Task.sleep(for: .seconds(2))
             }
             while !Task.isCancelled {
                 var seconds = 5
@@ -177,19 +213,22 @@ final class Monitor: ObservableObject {
                         try await poll()
                         try Task.checkCancellation()
                         error = nil
-                        if let updated {
-                            link.local = LinkSnapshot(rooms: rooms, sensors: sensors, updated: updated)
-                        }
+                        cached = false
+                        nextPoll = Date().addingTimeInterval(Double(seconds))
+                        broadcast()
                         link.healthy = true
                     } catch {
                         if !Task.isCancelled {
                             self.error = L.t("No se pudo leer SmartLife") + ": " + error.localizedDescription
                             client = nil
+                            nextPoll = Date().addingTimeInterval(Double(seconds))
                             link.healthy = false
                         }
                     }
                 }
-                try? await Task.sleep(nanoseconds: UInt64(seconds) * 1_000_000_000)
+                guard !Task.isCancelled else { return }
+                let delay = nextPoll?.timeIntervalSinceNow ?? Double(seconds)
+                try? await Task.sleep(for: .seconds(max(0, delay)))
             }
         }
     }
@@ -275,6 +314,7 @@ final class Monitor: ObservableObject {
             query["last_row_key"] = last
         }
 
+        var pending: [(String, Double)] = []
         var newRooms: [Room] = []
         var newSensors: [Sensor] = []
         var lines: [String] = []
@@ -316,12 +356,8 @@ final class Monitor: ObservableObject {
                 temperatureScale = await scale(client, id, temperatureCode)
             }
             try Task.checkCancellation()
-            if !imported.contains(id) {
-                await importLog(client, id, days: 7, temperatureScale: temperatureScale)
-                try Task.checkCancellation()
-                imported.insert(id)
-                lastLog[id] = Date()
-            }
+            let initial = !imported.contains(id)
+            if initial { pending.append((id, temperatureScale)) }
 
             if let temperatureCode, let raw = values[temperatureCode] as? NSNumber {
                 let temperature = raw.doubleValue / temperatureScale
@@ -344,7 +380,7 @@ final class Monitor: ObservableObject {
                     let age = Date().timeIntervalSince(lastLog[id] ?? .distantPast)
                     if code == "shock_state" {
                         kind = .vibration
-                        if age >= 900 {
+                        if !initial && age >= 900 {
                             await importLog(client, id, days: 1, temperatureScale: 10)
                             lastLog[id] = Date()
                         }
@@ -360,7 +396,7 @@ final class Monitor: ObservableObject {
                         } else if lower.contains("caj") || lower.contains("drawer") {
                             kind = .drawer
                         }
-                        if history.lastState(id) != value || age > (code == "pir" ? 900 : 3600) {
+                        if !initial && (history.lastState(id) != value || age > (code == "pir" ? 900 : 3600)) {
                             await importLog(client, id, days: 1, temperatureScale: 10)
                             lastLog[id] = Date()
                             if history.lastState(id) != value { history.event(id, now, value) }
@@ -383,5 +419,82 @@ final class Monitor: ObservableObject {
         sensors = newSensors
         report = lines
         updated = Date()
+        // The dashboard no longer waits for up to ten log pages per sensor.
+        if !pending.isEmpty && backfill == nil {
+            backfill = Task { [weak self] in
+                guard let self else { return }
+                for (id, scale) in pending {
+                    guard !Task.isCancelled else { return }
+                    await self.importLog(client, id, days: 7, temperatureScale: scale)
+                    guard !Task.isCancelled else { return }
+                    self.imported.insert(id)
+                    self.lastLog[id] = Date()
+                    self.recalculate(id)
+                }
+                self.broadcast()
+                self.backfill = nil
+            }
+        }
+    }
+
+    private func recalculate(_ id: String) {
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        if let index = rooms.firstIndex(where: { $0.id == id }) {
+            var room = rooms[index]
+            room.temperatureTrend = history.trend(id, "t", room.temperature, now, minimum: 0.3)
+            room.humidityTrend = room.humidity.map { history.trend(id, "h", $0, now, minimum: 2) } ?? 0
+            rooms[index] = room
+        }
+        if let index = sensors.firstIndex(where: { $0.id == id }) {
+            var sensor = sensors[index]
+            if sensor.kind == .vibration {
+                sensor.active = history.lastActive(id).map { now - $0 < 900_000 } ?? false
+                notify("on" + id, sensor.active == true, sensor.name + ": " + sensor.stateText)
+            } else if let value = sensor.active, history.lastState(id) != value {
+                history.event(id, now, value)
+            }
+            let midnight = Int64(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970 * 1000)
+            sensor.today = history.activations(id, since: midnight).count
+            sensors[index] = sensor
+        }
+    }
+
+    private func broadcast() {
+        guard link.direct, let updated else { return }
+        let snap = LinkSnapshot(rooms: rooms, sensors: sensors, updated: updated,
+                                nextPoll: nextPoll, revision: Date())
+        link.local = snap
+        cache?.save(snap)
+    }
+}
+
+struct ReadingCache {
+    let url: URL
+
+    init(project: String, folder: URL) {
+        let id = SHA256.hash(data: Data(project.utf8)).map { String(format: "%02x", $0) }.joined()
+        url = folder.appendingPathComponent("readings-" + id + ".json")
+    }
+
+    func load() -> LinkSnapshot? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(LinkSnapshot.self, from: data)
+    }
+
+    func save(_ snapshot: LinkSnapshot) {
+        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        let temp = url.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+        let fm = FileManager.default
+        guard fm.createFile(atPath: temp.path, contents: data, attributes: [.posixPermissions: 0o600]) else { return }
+        if rename(temp.path, url.path) != 0 { try? fm.removeItem(at: temp) }
+    }
+}
+
+enum PollClock {
+    static func digits(until date: Date, now: Date) -> String? {
+        let remaining = date.timeIntervalSince(now).rounded(.up)
+        guard remaining > 0, remaining <= 86400 else { return nil }
+        let n = Int(remaining)
+        return String(format: "%02d:%02d", n / 60, n % 60)
     }
 }

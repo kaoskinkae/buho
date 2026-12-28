@@ -1,5 +1,11 @@
 # Changelog
 
+## v14 · Countdown and faster startup
+- Show the last saved readings with a timestamp while fresh data loads. Import history in the background.
+- Count down to the next temperature and humidity check on Mac and the web panel.
+- Check for updates from the owl menu and explore the new About window.
+- Share the polling deadline across linked Macs running v14.
+
 ## v13 · Búho Link
 - Discover Macs on the same local network using the same Tuya project. Enable Búho Link separately on each Mac.
 - Share sensor readings and history, with automatic takeover when the polling Mac disconnects.

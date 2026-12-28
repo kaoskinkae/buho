@@ -7,6 +7,8 @@ struct LinkSnapshot: Codable {
     let rooms: [Room]
     let sensors: [Sensor]
     let updated: Date
+    var nextPoll: Date?
+    var revision: Date?
 }
 
 private struct LinkMessage: Codable {
@@ -200,9 +202,9 @@ final class BuhoLink: ObservableObject {
             onRoleChange?()
         }
         guard !direct, let snap = messages.first(where: { $0.id == winner })?.snapshot,
-              lastSource != winner || lastUpdate != snap.updated else { return }
+              lastSource != winner || lastUpdate != (snap.revision ?? snap.updated) else { return }
         lastSource = winner
-        lastUpdate = snap.updated
+        lastUpdate = snap.revision ?? snap.updated
         onSnapshot?(snap)
     }
 

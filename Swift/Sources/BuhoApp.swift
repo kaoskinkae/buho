@@ -50,15 +50,15 @@ struct MenuView: View {
             openWindow(id: "main")
             NSApp.activate(ignoringOtherApps: true)
         }
+        AppActions(monitor: monitor)
+        Divider()
         Toggle(L.t("Abrir al iniciar sesión"), isOn: Binding(
             get: { atLogin },
             set: { wanted in
                 try? wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
                 atLogin = SMAppService.mainApp.status == .enabled
             }))
-        if let release = monitor.newVersion {
-            Button(L.t("Instalar") + " v\(release.number)") { monitor.install() }
-        }
+
         Divider()
         Button(L.t("Salir")) { NSApp.terminate(nil) }
     }
@@ -81,6 +81,11 @@ struct BuhoApp: App {
             ContentView().environmentObject(monitor).environmentObject(phone)
         }
         .windowResizability(.contentSize)
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                AppActions(monitor: monitor)
+            }
+        }
 
         MenuBarExtra {
             MenuView().environmentObject(monitor)

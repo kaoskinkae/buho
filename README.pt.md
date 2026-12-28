@@ -6,7 +6,7 @@
 <p align="center">Compare as temperaturas das divisões e verifique no Mac se deixou uma janela aberta com os sensores SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descarregar Búho para Mac</a></strong><br>
-  <sub>v13 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v14 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,7 +19,9 @@
 
 <p align="center"><sub>Capturas em espanhol com dados de exemplo. Selecione uma imagem para a ampliar.</sub></p>
 
-**Búho Link · v13** &nbsp; Ative o Búho Link em cada Mac com as mesmas chaves Tuya para partilhar leituras e histórico na rede local.
+**v14** &nbsp; Veja a contagem decrescente para a próxima leitura de temperatura e humidade, consulte os dados guardados ao abrir e procure atualizações no menu da coruja.
+
+**Búho Link** &nbsp; Ative o Búho Link em cada Mac com as mesmas chaves Tuya para partilhar leituras e histórico na rede local.
 
 ## Funcionalidades
 

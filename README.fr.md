@@ -6,7 +6,7 @@
 <p align="center">Comparez la température des pièces et vérifiez depuis votre Mac si une fenêtre est restée ouverte grâce à vos capteurs SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Télécharger Búho pour Mac</a></strong><br>
-  <sub>v13 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v14 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,7 +19,9 @@
 
 <p align="center"><sub>Interface en espagnol avec des données fictives. Cliquez sur une image pour l’agrandir.</sub></p>
 
-**Búho Link · v13** &nbsp; Activez Búho Link sur chaque Mac avec les mêmes clés Tuya pour partager les mesures et l’historique sur le réseau local.
+**v14** &nbsp; Suivez le compte à rebours avant le prochain relevé de température et d’humidité, retrouvez les dernières mesures au démarrage et recherchez les mises à jour depuis le menu du hibou.
+
+**Búho Link** &nbsp; Activez Búho Link sur chaque Mac avec les mêmes clés Tuya pour partager les mesures et l’historique sur le réseau local.
 
 ## Fonctions
 

@@ -26,6 +26,8 @@ extension Monitor {
             return item
         }
         return ["mode": "real", "rooms": roomList, "sensors": sensorList, "report": report,
+                "cached": cached,
+                "nextPoll": nextPoll.map { Int64($0.timeIntervalSince1970 * 1000) } ?? NSNull(),
                 "updated": updated.map { Int64($0.timeIntervalSince1970 * 1000) } ?? NSNull(),
                 "error": error ?? NSNull()]
     }

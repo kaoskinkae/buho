@@ -3,6 +3,7 @@ import Foundation
 @main
 struct LinkTests {
     @MainActor static func main() async throws {
+        try checkReleases()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         func db(_ name: String) throws -> History {
@@ -35,10 +36,21 @@ struct LinkTests {
         precondition((try? KeyArchive.unpack(archive, password:"Wrong password")) == nil)
         precondition((try? KeyArchive.unpack(archive.dropLast(), password:password)) == nil)
         print("SQLite + archive OK")
-        guard CommandLine.arguments.contains("--network") else { return }
+
         let keys = Keys(apiKey: "test", apiSecret: UUID().uuidString)
         let room = Room(id:"room", name:"Demo", temperature:20, humidity:nil, temperatureTrend:0,
                         humidityTrend:0, battery:nil, low:false, online:true)
+        let start = Date()
+        let deadline = start.addingTimeInterval(150)
+        precondition(PollClock.digits(until:deadline, now:start) == "02:30")
+        precondition(PollClock.digits(until:deadline, now:start.addingTimeInterval(149.1)) == "00:01")
+        precondition(PollClock.digits(until:deadline, now:deadline) == nil)
+        let cache = ReadingCache(project:"A", folder:root)
+        cache.save(LinkSnapshot(rooms:[room], sensors:[], updated:start, nextPoll:deadline))
+        precondition(cache.load()?.rooms.first?.temperature == 20)
+        precondition(ReadingCache(project:"B", folder:root).load() == nil)
+        print("Clock + cache OK")
+        guard CommandLine.arguments.contains("--network") else { return }
         let primary = first.id < second.id ? first : second
         let other = primary === first ? second : first
         var received = false
@@ -86,5 +98,53 @@ struct LinkTests {
         primary.configure(nil)
         other.configure(nil)
         print("Bonjour + TLS + failover OK")
+        let third = BuhoLink(history:try db("third"))
+        let trio = [first, second, third].sorted { $0.id < $1.id }
+        var deliveries = Set<String>()
+        for item in trio {
+            let id = item.id
+            item.onSnapshot = { if $0.nextPoll != nil { deliveries.insert(id) } }
+            item.local = LinkSnapshot(rooms:[room], sensors:[], updated:Date(), nextPoll:deadline)
+            item.configure(keys)
+        }
+        for _ in 0..<25 {
+            try await Task.sleep(for:.seconds(1))
+            if trio.allSatisfy({ $0.peers.count == 2 && $0.leader == trio[0].id }) &&
+               deliveries.contains(trio[1].id) && deliveries.contains(trio[2].id) { break }
+        }
+        guard trio.allSatisfy({ $0.peers.count == 2 && $0.leader == trio[0].id }),
+              deliveries.contains(trio[1].id), deliveries.contains(trio[2].id) else { exit(7) }
+        trio[0].configure(nil)
+        try await Task.sleep(for:.seconds(4))
+        guard trio[1].direct && trio[2].leader == trio[1].id else { exit(8) }
+        trio[1].configure(nil)
+        try await Task.sleep(for:.seconds(4))
+        guard trio[2].direct else { exit(9) }
+        trio[2].configure(nil)
+        print("Three Macs + clock + two handovers OK")
     }
+}
+
+private func checkReleases() throws {
+    let url = "https://github.com/kaoskinkae/buho/releases/download/v14/Buho-Swift.zip"
+    let digest = "sha256:" + String(repeating: "a", count: 64)
+    let asset = ["name": "Buho-Swift.zip", "digest": digest, "browser_download_url": url]
+    func release(_ assets: [[String: String]]) throws -> Data {
+        try JSONSerialization.data(withJSONObject: ["tag_name": "v14", "assets": assets])
+    }
+    let valid = try release([asset])
+    let upgrade = try Updates.parse(valid, installed: 13)
+    let current = try Updates.parse(valid, installed: 14)
+    let older = try Updates.parse(valid, installed: 15)
+    precondition(upgrade?.number == 14 && upgrade?.url.absoluteString == url)
+    precondition(current == nil && older == nil)
+    var invalid = asset
+    invalid["digest"] = "sha256:bad"
+    for data in [try release([]), try release([invalid]), Data("{}".utf8)] {
+        do {
+            _ = try Updates.parse(data, installed: 13)
+            preconditionFailure("An invalid response must not be interpreted as up to date")
+        } catch is URLError {}
+    }
+    print("Release checks OK")
 }

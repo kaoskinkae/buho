@@ -96,12 +96,19 @@ struct ContentView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
-            Picker("", selection: $tab) {
-                Text(L.t("Temperatura y humedad")).tag(0)
-                Text(L.t("Puertas y agua")).tag(1)
+            HStack(spacing: 8) {
+                Picker("", selection: $tab) {
+                    Text(L.t("Temperatura y humedad")).tag(0)
+                    Text(L.t("Puertas y agua")).tag(1)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                Spacer()
+                if monitor.hasKeys {
+                    ReadingCountdown(deadline: monitor.nextPoll, retry: monitor.error != nil,
+                                     linked: !monitor.link.direct)
+                }
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
             warnings
             if !monitor.hasKeys {
                 Button("⚙️ " + L.t("Claves de Tuya")) { showKeys = true }
@@ -149,7 +156,7 @@ struct ContentView: View {
                         .foregroundStyle(.white)
                 }
                 if let updated = monitor.updated {
-                    let status = monitor.error == nil ? "En vivo" : "actualizado"
+                    let status = monitor.cached ? "Última lectura guardada" : (monitor.error == nil ? "En vivo" : "actualizado")
                     Text(L.t(status) + " · " + updated.formatted(.dateTime.day().month().hour().minute().locale(L.locale)))
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -165,6 +172,7 @@ struct ContentView: View {
             Button(L.t("Informe")) { showReport = true }
             Button { monitor.start() } label: { Image(systemName: "arrow.clockwise").font(.title2) }
                 .help(L.t("Actualizar"))
+                .disabled(!monitor.link.direct)
         }
     }
 
@@ -388,5 +396,30 @@ struct PhoneView: View {
         }
         .padding(16)
         .frame(width: 360)
+    }
+}
+
+private struct ReadingCountdown: View {
+    let deadline: Date?
+    let retry: Bool
+    let linked: Bool
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { tick in
+            HStack(spacing: 5) {
+                Image(systemName: "timer")
+                if let deadline, let digits = PollClock.digits(until: deadline, now: tick.date) {
+                    Text(L.t(retry ? "Reintento en" : "Próxima lectura en"))
+                    Text(digits).monospacedDigit().bold()
+                } else {
+                    Text(L.t(linked ? "Sincronizando…" : "Actualizando…"))
+                }
+            }
+            .font(.callout)
+            .foregroundStyle(retry ? Color.orange : Color.blue)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background((retry ? Color.orange : Color.blue).opacity(0.10), in: Capsule())
+            .accessibilityElement(children: .combine)
+        }
     }
 }

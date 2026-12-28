@@ -6,7 +6,7 @@
 <p align="center">Vergleiche die Raumtemperaturen und prüfe auf dem Mac mit deinen SmartLife-Sensoren, ob noch ein Fenster offen ist.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Búho für Mac laden</a></strong><br>
-  <sub>v13 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v14 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,7 +19,9 @@
 
 <p align="center"><sub>Die Screenshots zeigen die spanische Oberfläche mit Beispieldaten. Zum Vergrößern anklicken.</sub></p>
 
-**Búho Link · v13** &nbsp; Aktiviere Búho Link auf jedem Mac mit denselben Tuya-Schlüsseln, um Messwerte und Verlauf im lokalen Netzwerk zu teilen.
+**v14** &nbsp; Sieh den Countdown zur nächsten Temperatur- und Feuchteabfrage, öffne das Panel mit gespeicherten Werten und suche im Eulenmenü nach Updates.
+
+**Búho Link** &nbsp; Aktiviere Búho Link auf jedem Mac mit denselben Tuya-Schlüsseln, um Messwerte und Verlauf im lokalen Netzwerk zu teilen.
 
 ## Funktionen
 

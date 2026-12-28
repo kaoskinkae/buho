@@ -13,15 +13,26 @@ enum Updates {
         let digest: String
     }
 
-    static func newer() async -> Release? {
+    static func newer() async throws -> Release? {
         let api = URL(string: "https://api.github.com/repos/kaoskinkae/buho/releases/latest")!
-        guard let (data, _) = try? await URLSession.shared.data(from: api),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let tag = json["tag_name"] as? String, let number = Int(tag.dropFirst()), number > version,
-              let assets = json["assets"] as? [[String: Any]],
+        let request = URLRequest(url: api, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return try parse(data, installed: version)
+    }
+
+    static func parse(_ data: Data, installed: Int) throws -> Release? {
+        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let tag = json["tag_name"] as? String, tag.hasPrefix("v"),
+              let number = Int(tag.dropFirst()), number > 0 else { throw URLError(.cannotParseResponse) }
+        guard number > installed else { return nil }
+        guard let assets = json["assets"] as? [[String: Any]],
               let asset = assets.first(where: { $0["name"] as? String == "Buho-Swift.zip" }),
-              let link = asset["browser_download_url"] as? String, let url = URL(string: link),
-              let digest = asset["digest"] as? String else { return nil }
+              let link = asset["browser_download_url"] as? String,
+              link == "https://github.com/kaoskinkae/buho/releases/download/\(tag)/Buho-Swift.zip",
+              let url = URL(string: link), let digest = asset["digest"] as? String,
+              digest.hasPrefix("sha256:"), digest.count == 71, digest.dropFirst(7).allSatisfy({ $0.isHexDigit })
+              else { throw URLError(.cannotParseResponse) }
         return Release(number: number, url: url, digest: digest)
     }
 

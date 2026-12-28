@@ -6,7 +6,7 @@
 <p align="center">Compare rooms, check whether you left a window open and follow your SmartLife sensors from your Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Download Búho for Mac</a></strong><br>
-  <sub>v13 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v14 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,7 +19,9 @@
 
 <p align="center"><sub>Screenshots show the Spanish interface with sample data. Select an image to enlarge it.</sub></p>
 
-**Búho Link · v13** &nbsp; Enable Búho Link on each Mac with the same Tuya keys to share readings and history on your local network.
+**v14** &nbsp; See the countdown to the next temperature and humidity check, open the panel with saved readings and check for updates from the owl menu.
+
+**Búho Link** &nbsp; Enable Búho Link on each Mac with the same Tuya keys to share readings and history on your local network.
 
 ## Features
 
