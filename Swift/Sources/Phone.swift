@@ -204,8 +204,8 @@ final class Phone: ObservableObject {
             let page = String(decoding: resource("index", "html"), as: UTF8.self)
                 .replacingOccurrences(of: "<span class=\"ver\">v11</span>", with: "<span class=\"ver\">v\(Updates.version)</span>")
             send(connection, 200, "text/html; charset=utf-8", Data(page.utf8))
-        case "/api/data" where monitor.hasKeys:
-            json(connection, monitor.snapshot)
+        case "/api/data":
+            json(connection, monitor.hasKeys ? monitor.snapshot : ["mode": "demo"])
         case "/api/history" where monitor.hasKeys:
             json(connection, monitor.historyData(request.query["id"] ?? "", request.query["range"] ?? "day"))
         default:

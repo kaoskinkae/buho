@@ -4,3 +4,4 @@ config.json
 historial.db
 movil.json
 *.log
+/build/

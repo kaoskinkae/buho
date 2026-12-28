@@ -1,21 +1,18 @@
 ![Buho](Header.svg)
 
-<p align="center">Created by <a href="https://github.com/kaoskinkae"><strong>kaoskinkae</strong></a> · Coding assistance · <strong>Claude</strong></p>
+<p align="center">Created by <a href="https://github.com/kaoskinkae"><strong>kaoskinkae</strong></a> · Coding assistance · <strong>Codex</strong> (previously Claude)</p>
 
 **🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-**macOS Tahoe · Intel**
+**macOS 14+ · Intel · Apple silicon**
 
 Your home sensors on your Mac: temperature, humidity, doors, water and batteries.
 
-**[Download Buho.zip](https://github.com/kaoskinkae/buho/raw/main/Buho.zip)** · [Releases](https://github.com/kaoskinkae/buho/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
+**[Buho-Swift.zip](https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip)** · [Swift / Xcode](Swift/) · [Releases](https://github.com/kaoskinkae/buho/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
 
 ![Screenshot with sample data](Screenshots/panel.png)
 
 *Screenshot with sample data*
-
-> **Main version: the native SwiftUI app.** [Download Buho-Swift.zip](https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip) · [Xcode project and Swift source](Swift/)
-> The instructions below about installing `Buho.zip` are for the older Python version.
 
 ## Features
 
@@ -25,6 +22,10 @@ Your home sensors on your Mac: temperature, humidity, doors, water and batteries
 - Six languages and update notices from this repository, installed with one click.
 
 ## Install
+
+Unzip **Buho-Swift.zip**, move **Buho Swift.app** to Applications and open it. Look for the owl in the menu bar. Run only one version at a time.
+
+### Python · [Buho.zip](https://github.com/kaoskinkae/buho/raw/main/Buho.zip) · macOS Tahoe / Intel
 
 1. Install Python 3 from [python.org](https://www.python.org/downloads/macos/).
 2. Unzip and drag **Buho.app** to Applications.
