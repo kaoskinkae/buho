@@ -1,5 +1,14 @@
 # Changelog
 
+## v13 · Búho Link
+- Discover Macs on the same local network using the same Tuya project. Enable Búho Link separately on each Mac.
+- Share sensor readings and history, with automatic takeover when the polling Mac disconnects.
+- Transfer Tuya settings in a password-protected file. [Guía en español](Swift/BUHO-LINK.es.md)
+- The web panel now distinguishes connection errors from sample data.
+
+## v12
+- Native SwiftUI app for Intel and Apple silicon with iPhone access and in-app updates.
+
 ## v11
 - Arrows showing whether temperature and humidity went up or down in the last hour.
 - No more false low-battery warning when the percentage is high.

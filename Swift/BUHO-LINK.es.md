@@ -18,7 +18,7 @@ Búho Link permite que dos Mac con el mismo proyecto de Tuya compartan lecturas 
 - Si cada uno solo muestra **Este Mac**, revisa las claves, los permisos de red local de macOS y el aislamiento de clientes de la red. Una red de invitados puede impedir el descubrimiento.
 - Para regresar al funcionamiento individual, desactiva Link en cada equipo. Las lecturas ya sincronizadas se conservan.
 
-## Alcance de la beta
+## Alcance de la sincronización
 
 La comunicación utiliza Bonjour y TLS con una clave compartida derivada de las credenciales de Tuya. Cualquier equipo de la red local con esas mismas credenciales y Link activo puede participar. Usa esta función solo en redes de confianza. Las claves locales siguen en el archivo de configuración de la app. La contraseña protege el archivo de transferencia.
 

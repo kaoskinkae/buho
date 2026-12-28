@@ -6,7 +6,7 @@
 <p align="center">Consulta la temperatura de cada habitación, comprueba si quedó una ventana abierta y revisa tus sensores SmartLife desde el Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descargar Búho para Mac</a></strong><br>
-  <sub>macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v13 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Puertas, movimiento y agua](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Una semana en el salón](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Capturas de la app en español con datos de ejemplo. Pulsa una imagen para ampliarla.</sub></p>
+
+**Búho Link · v13** &nbsp; Activa Búho Link en cada Mac con las mismas claves de Tuya para compartir lecturas e historial en tu red local. [Guía de configuración](Swift/BUHO-LINK.es.md)
 
 ## Funciones
 
