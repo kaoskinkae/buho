@@ -41,3 +41,7 @@ Keys and history stay on your Mac.
 - It is **not an alarm**: readings are every few minutes and only while the Mac is awake. Keep SmartLife alerts on.
 - History starts when you install it (Tuya keeps about 7 days).
 - The Tuya trial plan expires and must be extended on their site.
+
+## Native version (SwiftUI)
+
+An Xcode project with Swift source is in [`Swift/`](Swift/).
