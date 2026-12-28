@@ -36,7 +36,8 @@ main{padding:10px 12px}.warn{background:none;color:var(--red);border:1px solid v
 .grid .c{padding:9px 10px;border-radius:10px;box-shadow:none}.c h3{font-size:12px;font-weight:500;margin-bottom:2px}.c.alert{border-width:1px}
 .grid .big{font-size:22px;font-weight:600}.grid .big i{font-size:12px}.grid .hum{font-size:12px;font-weight:500}.grid .state{font-size:16px}.grid .mut,.grid .bat{font-size:11px;margin-top:2px}
 dialog{width:min(560px,94vw);padding:12px;border-radius:12px}dialog h2{font-size:15px}dialog .big{font-size:24px}dialog .hum{font-size:14px}.row button{padding:3px 10px}
-#lang{margin-left:auto;background:none;color:inherit;border:1px solid var(--line);border-radius:7px;padding:3px}.top{flex-wrap:wrap}</style></head><body>
+#lang{margin-left:auto;background:none;color:inherit;border:1px solid var(--line);border-radius:7px;padding:3px}.top{flex-wrap:wrap}.ver{background:#f08a00;color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+.up,.dn{font-size:12px;font-weight:700;margin-left:5px}.up{color:var(--temp)}.dn{color:var(--hum)}</style></head><body>
 <header><div class="wrap"><div class="top">
 <svg viewBox="0 0 100 100" aria-label="Búho azul"><defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0a1f5c"/><stop offset=".55" stop-color="#0d4fa8"/><stop offset="1" stop-color="#062a66"/></linearGradient>
@@ -55,7 +56,7 @@ dialog{width:min(560px,94vw);padding:12px;border-radius:12px}dialog h2{font-size
 <g><circle cx="35" cy="69" r="2.6" fill="#ff5fa8"/><circle cx="42.5" cy="73" r="2.6" fill="#ffd23f"/><circle cx="50" cy="74.5" r="2.6" fill="#6dff8a"/><circle cx="57.5" cy="73" r="2.6" fill="#ff8a3d"/><circle cx="65" cy="69" r="2.6" fill="#b98cff"/></g>
 <path d="M71 23Q75 6 86 13" fill="none" stroke="#8ff3ff" stroke-width="1.6" stroke-linecap="round"/><circle cx="86" cy="15" r="10" fill="url(#lamp)"/><circle cx="86" cy="15" r="3" fill="#fff3b0"/>
 <g fill="#bff6ff"><circle cx="13" cy="33" r="1.3"/><circle cx="17" cy="24" r=".8"/><circle cx="88" cy="45" r="1"/><circle cx="11" cy="63" r=".7"/></g></svg>
-<div><h1>Búho <small style="display:inline;font-size:9px;font-weight:400">v10</small></h1><small id="sub">…</small></div>
+<div><h1>Búho <span class="ver">v11</span></h1><small id="sub">…</small></div>
 <select id="lang" aria-label="Language"><option value="es">ES</option><option value="en">EN</option><option value="fr">FR</option><option value="de">DE</option><option value="it">IT</option><option value="pt">PT</option></select></div>
 <nav><button id="t0" class="on">Temperatura y humedad</button><button id="t1">Puertas y agua</button></nav></div></header>
 <main class="wrap"><div id="upd"></div><div id="warns"></div><div class="grid" id="grid"></div></main>
@@ -74,7 +75,7 @@ let D,tab=0,cur,range='day',demo=false;
 function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 function since(r){const n=new Date();if(r=='day')return n.setHours(0,0,0,0);if(r=='year')return +new Date(n.getFullYear(),0,1);return n-(r=='week'?7:30)*DAY}
 function demoData(){const rooms=[['Patio',8.4,78,88],['Salón',21.3,47,92],['Balcón',9.1,74,14],['Escalera',17.2,55,66],['Dormitorio',19.6,52,81],['Baño',22.4,68,47],['Entrada',18.1,54,73]]
-.map((a,i)=>({id:'r'+i,name:t(a[0]),temp:a[1],hum:a[2],battery:a[3],low:a[3]<=20,online:true}));
+.map((a,i)=>({id:'r'+i,name:t(a[0]),temp:a[1],hum:a[2],dt:[-.6,.4,0,0,.5,.8,-.3][i],dh:[3,-2,0,0,0,6,0][i],battery:a[3],low:a[3]<=20,online:true}));
 const sensors=[['Puerta de entrada','door',false,3,95],['Ventana','window',true,1,58],['Cajón','drawer',false,0,11],['Agua','water',false,0,84]]
 .map((a,i)=>({id:'s'+i,name:t(a[0]),type:a[1],active:a[2],today:a[3],battery:a[4],low:a[4]<=20,online:true}));return{mode:'demo',rooms,sensors}}
 function demoHist(it,r){const a=since(r),b=Date.now(),step={day:6e5,week:36e5,month:216e5,year:DAY}[r],g=rnd(7+it.id.charCodeAt(1)*31+r.length);
@@ -94,12 +95,17 @@ try{const r=await fetch('api/buscar',{method:'POST',headers:{'X-Buho':'1'}});if(
 function banner(v){if(!LOCAL||shown=='x'||shown==(v||''))return;shown=v||'';
 $('upd').innerHTML=v?'<div class="warn" style="color:var(--blue);border-color:var(--blue);display:flex;justify-content:space-between;align-items:center;gap:8px">🦉 '+esc(t('Nueva versión disponible')+': '+v)+'<button style="background:var(--blue);color:#fff;border:0;border-radius:6px;padding:4px 12px">'+t('Instalar')+'</button></div>':'';
 if(v)$('upd').querySelector('button').onclick=install}
-function draw(){banner(D.update);const all=[...D.rooms,...D.sensors];
+const arrow=(v,u)=>!v?'':`<span class="${v>0?'up':'dn'}">${v>0?'▲':'▼'} ${Math.abs(v).toLocaleString(LOC,{maximumFractionDigits:1})}${u}</span>`;
+let fitted='';
+function fit(){const a=window.pywebview?.api?.fit;if(!a)return;const key=tab+':'+$('grid').children.length+':'+$('warns').children.length+':'+$('upd').children.length;
+if(key!=fitted){fitted=key;a(Math.ceil(document.querySelector('header').offsetHeight+document.querySelector('main').offsetHeight))}}
+addEventListener('pywebviewready',()=>setTimeout(fit,300));
+function draw(){setTimeout(fit,50);banner(D.update);const all=[...D.rooms,...D.sensors];
 $('sub').textContent=(D.mode=='demo'?t('DATOS DE EJEMPLO'):t('En vivo'))+' · '+(D.updated?t('actualizado')+' '+new Date(D.updated).toLocaleTimeString(LOC):new Date().toLocaleDateString(LOC));
 let w=D.error?[D.error]:[];const low=all.filter(x=>x.low);if(low.length)w.push('🪫 '+t('Batería baja')+': '+low.map(x=>x.name).join(', '));
 D.sensors.filter(s=>s.type=='water'&&s.active).forEach(s=>w.push('💧 '+t('Agua detectada')+': '+s.name));
 $('warns').innerHTML=w.map(t=>`<div class="warn">${esc(t)}</div>`).join('');
-$('grid').innerHTML=tab==0?D.rooms.map(r=>`<button class="c ${r.low?'alert':''}" data-id="${esc(r.id)}"><h3>${esc(r.name)}</h3><div class="big">${n1(r.temp)}<i> °C</i></div><div class="hum">💧 ${r.hum??'—'} %</div>${bat(r)}</button>`).join('')
+$('grid').innerHTML=tab==0?D.rooms.map(r=>`<button class="c ${r.low?'alert':''}" data-id="${esc(r.id)}"><h3>${esc(r.name)}</h3><div class="big">${n1(r.temp)}<i> °C</i>${arrow(r.dt,'°')}</div><div class="hum">💧 ${r.hum??'—'} %${arrow(r.dh,'%')}</div>${bat(r)}</button>`).join('')
 :D.sensors.map(s=>`<button class="c ${s.low||(s.active&&s.type=='water')?'alert':''}" data-id="${esc(s.id)}"><h3>${{door:'🚪',window:'🪟',drawer:'🗄️',water:'💧'}[s.type]} ${esc(s.name)}</h3><div class="state">${stateText(s)}</div><div class="mut"><span class="dot ${s.today?'hit':''}"></span>${s.today?t('Activado hoy')+': '+s.today+' ×':t('Sin actividad hoy')}</div>${bat(s)}</button>`).join('')}
 function svg(el,pts,color,unit,label,bars){const W=760,H=190,L=38,T=8,B=22;if(!pts.length){el.insertAdjacentHTML('beforeend',`<p class="mut">${label}: ${t('todavía no hay datos')}.</p>`);return}
 let lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1]));if(bars){lo=0;hi=Math.max(1,hi)}else{const m=(hi-lo)*.15||1;lo=Math.floor(lo-m);hi=Math.ceil(hi+m)}
@@ -143,7 +149,7 @@ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
 (async()=>{try{const r=await fetch('api/claves');if(!r.ok||await r.text()!='ok')return}catch(e){return}
 sendLang();LOCAL=true;if(D)banner(D.update);
 const bar=document.querySelector('.top'),mk=(txt,title)=>{const b=document.createElement('button');b.textContent=txt;b.title=title;b.setAttribute('aria-label',title);b.style.cssText='border:1px solid var(--line);background:none;border-radius:7px;padding:4px 8px';bar.append(b);return b};
-const k=mk('⚙️ '+t('Claves'),t('Claves')),inf=mk(t('Informe'),t('Informe')),up=mk('⟳',t('Buscar actualización'));
+const k=mk('⚙️ '+t('Claves'),t('Claves')),inf=mk(t('Informe'),t('Informe')),up=mk('⟳',t('Buscar actualización'));up.style.cssText+=';font-size:24px;line-height:1;padding:3px 12px;background:var(--blue);color:#fff;border-color:var(--blue)';
 const rd=document.createElement('dialog');document.body.append(rd);
 const box=html=>{rd.innerHTML=html+'<div class="row"><button>'+t('Cerrar')+'</button></div>';rd.querySelector('button').onclick=()=>rd.close();if(!rd.open)rd.showModal()};
 inf.onclick=()=>{const l=D.report||[];box('<h2 style="margin:0 0 6px">'+t('Recibido de Tuya')+': '+l.length+'</h2><pre style="white-space:pre-wrap;font-size:11px">'+esc(l.join('\n\n')||t('Todavía nada.'))+'</pre>')};

@@ -14,7 +14,7 @@ if not CONFIG.exists():
     CONFIG.chmod(0o600)
 AGENT = Path.home() / "Library/LaunchAgents/local.buho.plist"
 PORT = 8765
-VERSION = "v10"
+VERSION = "v11"
 REPO = "https://raw.githubusercontent.com/kaoskinkae/buho/main/"
 FILES = ("Info.plist", "MacOS/Buho", "Resources/buho.py", "Resources/index.html",
          "Resources/icono.png", "Resources/Buho.icns")
@@ -172,9 +172,19 @@ def activations(dev, since):
 def battery(st):
     for k in ("battery_percentage", "va_battery", "battery"):
         if isinstance(st.get(k), (int, float)):
-            return int(st[k]), st[k] <= 20 or st.get("battery_state") == "low"
+            return int(st[k]), st[k] <= 20     # el porcentaje manda sobre "battery_state"
     s = st.get("battery_state")
     return {"low": 10, "middle": 50, "high": 100}.get(s), s == "low"
+
+def trend(dev, field, value, ts, minimum):
+    """Cuánto ha subido (+) o bajado (-) respecto a hace una hora; 0 si apenas cambia."""
+    with lock:
+        row = db.execute("select v from lect where id=? and campo=? and ts<=? and ts>? order by ts desc limit 1",
+                         (dev, field, ts - 3600000, ts - 10800000)).fetchone() or \
+              db.execute("select v from lect where id=? and campo=? and ts>? and ts<=? order by ts limit 1",
+                         (dev, field, ts - 3600000, ts - 600000)).fetchone()
+    diff = round(value - row[0], 1) if row else 0
+    return diff if abs(diff) >= minimum else 0
 
 def devices(cloud):
     out, query = [], {"size": "50"}
@@ -213,7 +223,8 @@ def poll(cloud):
         if tcode:
             t = st[tcode] / tscale
             h = next((hum_value(st[c]) for c in HUM if c in st), None)
-            item.update(temp=t, hum=None if h is None else round(h))
+            item.update(temp=t, hum=None if h is None else round(h), dt=trend(dev, "t", t, ts, 0.3),
+                        dh=0 if h is None else trend(dev, "h", h, ts, 2))
             if item["online"]:
                 with lock:
                     db.execute("insert or ignore into lect values(?,?,'t',?)", (dev, ts, t))
@@ -422,7 +433,11 @@ def window():
     """Ventana propia del panel (proceso aparte del icono de la barra)."""
     import webview
     app_icon()
-    webview.create_window("Buho", URL, width=620, height=480)
+    w = webview.create_window("Buho", URL, width=620, height=480)
+    def fit(height):
+        """El panel pide la altura que ocupan sus sensores."""
+        w.resize(680, max(360, min(int(height) + 30, 860)))
+    w.expose(fit)
     webview.start()
 
 win = None

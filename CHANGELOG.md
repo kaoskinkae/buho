@@ -1,5 +1,11 @@
 # Changelog
 
+## v11
+- Arrows showing whether temperature and humidity went up or down in the last hour.
+- No more false low-battery warning when the percentage is high.
+- Larger update button, larger orange version label, window fitted to the sensors.
+- Versions are now published under GitHub Releases.
+
 ## v10
 - The owl tells you when a new version is available; you choose when to install it.
 
