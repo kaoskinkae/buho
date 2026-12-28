@@ -1,14 +1,14 @@
 ![Buho](Header.svg)
 
-<p align="center">Créé par <a href="https://github.com/kaoskinkae"><strong>kaoskinkae</strong></a> · Aide au code · <strong>Claude</strong></p>
+<p align="center">Créé par <a href="https://github.com/kaoskinkae"><strong>kaoskinkae</strong></a> · Aide au code · <strong>Codex</strong> (auparavant Claude)</p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · **🇫🇷 Français** · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-**macOS Tahoe · Intel**
+**macOS 14+ · Intel · Apple silicon**
 
 Les capteurs de la maison sur votre Mac : température, humidité, portes, eau et piles.
 
-**[Télécharger Buho.zip](https://github.com/kaoskinkae/buho/raw/main/Buho.zip)** · [Releases](https://github.com/kaoskinkae/buho/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
+**[Buho-Swift.zip](https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip)** · [Swift / Xcode](Swift/) · [Releases](https://github.com/kaoskinkae/buho/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
 
 ![Capture avec des données d’exemple](Screenshots/panel.png)
 
@@ -22,6 +22,10 @@ Les capteurs de la maison sur votre Mac : température, humidité, portes, eau e
 - Six langues et avis de nouvelle version depuis ce dépôt, installée en un clic.
 
 ## Installation
+
+Décompressez **Buho-Swift.zip**, déplacez **Buho Swift.app** dans Applications et ouvrez-la. Cherchez le hibou dans la barre des menus. Utilisez une seule version à la fois.
+
+### Python · [Buho.zip](https://github.com/kaoskinkae/buho/raw/main/Buho.zip) · macOS Tahoe / Intel
 
 1. Installez Python 3 depuis [python.org](https://www.python.org/downloads/macos/).
 2. Décompressez et glissez **Buho.app** dans Applications.

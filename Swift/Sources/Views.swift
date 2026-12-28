@@ -143,7 +143,8 @@ struct ContentView: View {
                         .foregroundStyle(.white)
                 }
                 if let updated = monitor.updated {
-                    Text(L.t("En vivo") + " · " + updated.formatted(.dateTime.hour().minute().locale(L.locale)))
+                    let status = monitor.error == nil ? "En vivo" : "actualizado"
+                    Text(L.t(status) + " · " + updated.formatted(.dateTime.day().month().hour().minute().locale(L.locale)))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
