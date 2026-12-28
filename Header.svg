@@ -1,4 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="200" viewBox="0 0 900 200"><rect width="900" height="200" rx="28" fill="#06163f"/><svg x="40" y="30" width="140" height="140" viewBox="0 0 100 100"><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="186" viewBox="0 0 1000 186">
+<title>Búho · SmartLife + macOS</title>
+<defs>
+<linearGradient id="sky" x2="1" y2=".35"><stop stop-color="#08152f"/><stop offset="1" stop-color="#103c70"/></linearGradient>
+<linearGradient id="fade" x2="1" y2="0"><stop stop-color="#72ebff" stop-opacity="0"/><stop offset=".58" stop-color="#72ebff"/></linearGradient>
+<clipPath id="frame"><rect width="1000" height="186" rx="26"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1000" height="186" fill="url(#sky)"/>
+<path d="M470 131 C560 131 560 78 620 78 S706 145 786 92 S904 30 1010 94 V190 H470Z" fill="url(#fade)" opacity=".09"/>
+<g fill="none" stroke-width="3">
+<path d="M470 131 C560 131 560 78 620 78 S706 145 786 92 S904 30 1010 94" stroke="url(#fade)"/>
+<path d="M530 107 C643 104 658 38 729 54 S838 164 920 117 S963 85 1020 87" stroke="#ffb766" opacity=".92"/>
+</g>
+<g stroke="#0d294e" stroke-width="3"><circle cx="729" cy="54" r="7" fill="#ffb766"/><circle cx="920" cy="117" r="7" fill="#ffb766"/><circle cx="786" cy="92" r="7" fill="#73ebff"/><circle cx="620" cy="78" r="7" fill="#73ebff"/></g>
+</g>
+<svg x="40" y="23" width="140" height="140" viewBox="0 0 100 100"><defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0a1f5c"/><stop offset=".55" stop-color="#0d4fa8"/><stop offset="1" stop-color="#062a66"/></linearGradient>
 <radialGradient id="halo"><stop stop-color="#48e0ff" stop-opacity=".75"/><stop offset="1" stop-color="#48e0ff" stop-opacity="0"/></radialGradient>
 <linearGradient id="body" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#b8fbff"/><stop offset=".45" stop-color="#27c4e8"/><stop offset="1" stop-color="#1257c9"/></linearGradient>
@@ -14,4 +30,8 @@
 <path d="M45 54Q50 52 55 54L50 63Z" fill="#ffc23d"/>
 <g><circle cx="35" cy="69" r="2.6" fill="#ff5fa8"/><circle cx="42.5" cy="73" r="2.6" fill="#ffd23f"/><circle cx="50" cy="74.5" r="2.6" fill="#6dff8a"/><circle cx="57.5" cy="73" r="2.6" fill="#ff8a3d"/><circle cx="65" cy="69" r="2.6" fill="#b98cff"/></g>
 <path d="M71 23Q75 6 86 13" fill="none" stroke="#8ff3ff" stroke-width="1.6" stroke-linecap="round"/><circle cx="86" cy="15" r="10" fill="url(#lamp)"/><circle cx="86" cy="15" r="3" fill="#fff3b0"/>
-<g fill="#bff6ff"><circle cx="13" cy="33" r="1.3"/><circle cx="17" cy="24" r=".8"/><circle cx="88" cy="45" r="1"/><circle cx="11" cy="63" r=".7"/></g></svg><g font-family="-apple-system,Segoe UI,sans-serif" fill="#fff"><text x="220" y="105" font-size="64" font-weight="700">Buho</text><text x="222" y="145" font-size="24" fill="#8ff3ff">SmartLife sensors on your Mac</text></g></svg>
+<g fill="#bff6ff"><circle cx="13" cy="33" r="1.3"/><circle cx="17" cy="24" r=".8"/><circle cx="88" cy="45" r="1"/><circle cx="11" cy="63" r=".7"/></g></svg>
+<g font-family="-apple-system,Segoe UI,Arial,sans-serif">
+<text x="212" y="100" font-size="74" font-weight="700" fill="#fff">Búho</text>
+<text x="216" y="139" font-size="24" fill="#a4ebff">SmartLife  ·  macOS</text>
+</g></svg>

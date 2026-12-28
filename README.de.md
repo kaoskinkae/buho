@@ -1,18 +1,23 @@
-![Buho](Header.svg)
+![Búho · SmartLife · macOS](Header.svg)
 
-<p align="center">Erstellt von <a href="https://github.com/kaoskinkae"><strong>kaoskinkae</strong></a> · Code-Unterstützung · <strong>Codex</strong> (zuvor Claude)</p>
+<p align="center"><a href="README.md">🇬🇧 English</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.fr.md">🇫🇷 Français</a> · <strong>🇩🇪 Deutsch</strong> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt.md">🇵🇹 Português</a></p>
 
-[🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · **🇩🇪 Deutsch** · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
+<h1 align="center">Dein Zuhause in der Menüleiste</h1>
+<p align="center">Vergleiche die Raumtemperaturen und prüfe auf dem Mac mit deinen SmartLife-Sensoren, ob noch ein Fenster offen ist.</p>
+<p align="center">
+  <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Búho für Mac laden</a></strong><br>
+  <sub>macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+</p>
 
-**macOS 14+ · Intel · Apple silicon**
+<p align="center">
+  <a href="Screenshots/climate.png"><img src="Screenshots/climate.png" width="800" alt="Temperatur und Luftfeuchte nach Raum"></a>
+</p>
 
-Deine Haussensoren auf dem Mac: Temperatur, Feuchte, Türen, Wasser und Batterien.
+| Türen, Bewegung und Wasser | Eine Woche im Wohnzimmer |
+| :---: | :---: |
+| [![Türen, Bewegung und Wasser](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Eine Woche im Wohnzimmer](Screenshots/history.png)](Screenshots/history.png) |
 
-**[Buho-Swift.zip](https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip)** · [Swift / Xcode](Swift/) · [Releases](https://github.com/kaoskinkae/buho/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
-
-![Bild mit Beispieldaten](Screenshots/panel.png)
-
-*Bild mit Beispieldaten*
+<p align="center"><sub>Die Screenshots zeigen die spanische Oberfläche mit Beispieldaten. Zum Vergrößern anklicken.</sub></p>
 
 ## Funktionen
 
@@ -38,3 +43,9 @@ Schlüssel und Verlauf bleiben auf deinem Mac.
 - **Keine Alarmanlage**: Messung alle paar Minuten, nur bei wachem Mac. SmartLife-Hinweise aktiv lassen.
 - Der Verlauf beginnt mit der Installation (Tuya speichert etwa 7 Tage).
 - Der Tuya-Testplan läuft ab und muss dort verlängert werden.
+
+---
+
+<p align="center"><a href="https://github.com/kaoskinkae/buho/releases">Neuigkeiten</a> · <a href="Swift/">Swift / Xcode</a> · <a href="https://github.com/kaoskinkae/buho/issues/new">Problem melden</a></p>
+
+<p align="center">Erstellt von <a href="https://github.com/kaoskinkae"><strong>kaoskinkae</strong></a> · Code-Unterstützung · <strong>Codex</strong> (zuvor Claude)</p>
