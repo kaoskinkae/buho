@@ -8,7 +8,7 @@
 
 Tus sensores de casa en el Mac: temperatura, humedad, puertas, agua y baterías.
 
-**[Descargar Buho.zip](https://github.com/kaoskinkae/buho/releases/latest/download/Buho.zip)** · [Releases](https://github.com/kaoskinkae/buho/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
+**[Descargar Buho.zip](https://github.com/kaoskinkae/buho/raw/main/Buho.zip)** · [Releases](https://github.com/kaoskinkae/buho/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
 
 ![Captura con datos de ejemplo](Screenshots/panel.png)
 

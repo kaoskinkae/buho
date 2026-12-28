@@ -8,7 +8,7 @@
 
 Les capteurs de la maison sur votre Mac : température, humidité, portes, eau et piles.
 
-**[Télécharger Buho.zip](https://github.com/kaoskinkae/buho/releases/latest/download/Buho.zip)** · [Releases](https://github.com/kaoskinkae/buho/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
+**[Télécharger Buho.zip](https://github.com/kaoskinkae/buho/raw/main/Buho.zip)** · [Releases](https://github.com/kaoskinkae/buho/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/kaoskinkae/buho/issues/new)
 
 ![Capture avec des données d’exemple](Screenshots/panel.png)
 
