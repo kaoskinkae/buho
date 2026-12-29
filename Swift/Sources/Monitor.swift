@@ -69,7 +69,15 @@ final class Monitor: ObservableObject {
     let history = History()
     @Published private(set) var daily = DailyLog()
     @Published private(set) var clock = Date()
-    var mood: OwlMood { OwlMood.at(clock, alert: hasAlert) }
+    enum Panel: String, Identifiable {
+        case keys, phone, link, diagnostic
+        var id: String { rawValue }
+    }
+    @Published var panel: Panel?
+    var mood: OwlMood {
+        let value = OwlMood.at(clock, alert: hasAlert)
+        return value == .asleep && UserDefaults.standard.bool(forKey: "keepOwlAwake") ? .awake : value
+    }
     let launched = Date()
     lazy var link = BuhoLink(history: history, preferred: UserDefaults.standard.bool(forKey: "preferredMac"))
     @Published private(set) var alerts = AlertEngine()

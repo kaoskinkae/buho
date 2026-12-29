@@ -1,5 +1,11 @@
 # Changelog
 
+## v19 · Reports and Options
+- Open Reports from the menu bar or owl to see daily summaries, up to 30 days of local incidents, today’s temperature range, battery levels and Tuya diagnostics.
+- Save individual or combined A4 PDF reports for incidents, temperatures and batteries. Tuya diagnostics stay out of the PDF.
+- Options groups language, Liquid Glass, owl behavior, alerts, Tuya, Búho Link, iPhone and login settings. The dashboard keeps quick access to alerts, daily summary and link status.
+- History builds from retained records. Earlier entries already discarded by v18 cannot be recovered.
+
 ## v18 · Owl expressions and daily summary
 - The owl sleeps from 22:00 to 07:00 local time. Alerts and errors take priority.
 - The two-second welcome animation respects Reduce Motion.

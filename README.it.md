@@ -6,7 +6,7 @@
 <p align="center">Confronta le temperature delle stanze e controlla dal Mac se una finestra è rimasta aperta con i sensori SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Scarica Búho per Mac</a></strong><br>
-  <sub>v18 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v19 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Porte, movimento e acqua](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Una settimana in soggiorno](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Schermate in spagnolo con dati di esempio. Seleziona un’immagine per ingrandirla.</sub></p>
+
+**v19** &nbsp; In Rapporti trovi fino a 30 giorni di eventi, minime e massime di oggi, batterie ed esportazione PDF. In Opzioni trovi lingua, avvisi e connessioni.
 
 **v18** &nbsp; Il gufo ti saluta all’avvio, dorme di notte e si sveglia in caso di avviso. Fai clic sul gufo nel pannello per vedere gli eventi di oggi e ieri.
 

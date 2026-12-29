@@ -83,13 +83,9 @@ struct ContentView: View {
     @EnvironmentObject var monitor: Monitor
     @AppStorage("idioma") private var language = L.code
     @EnvironmentObject var phone: Phone
-    @State private var showLink = false
-    @State private var showPhone = false
-    @State private var atLogin = SMAppService.mainApp.status == .enabled
     @State private var tab = 0
     @State private var selection: Selection?
-    @State private var showKeys = false
-    @State private var showReport = false
+    @AppStorage("keepOwlAwake") private var awake = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
@@ -111,7 +107,7 @@ struct ContentView: View {
             }
             warnings
             if !monitor.hasKeys {
-                Button("⚙️ " + L.t("Claves de Tuya")) { showKeys = true }
+                Button("⚙️ " + L.t("Claves de Tuya")) { monitor.panel = .keys }
             }
             LazyVGrid(columns: columns, spacing: 8) {
                 if tab == 0 {
@@ -121,7 +117,9 @@ struct ContentView: View {
                 }
             }
             HStack {
-                LinkButton(link: monitor.link) { showLink = true }
+                Button { BuboPanel.daily.show(DailyView(monitor: monitor)) } label: {
+                    Label(L.t("Resumen diario"), systemImage: "calendar")
+                }
                 Spacer()
                 Button {
                     BuboPanel.alerts.show(AlertCenter(monitor: monitor))
@@ -130,14 +128,6 @@ struct ContentView: View {
                           systemImage: monitor.alerts.current.isEmpty ? "bell" : "bell.badge.fill")
                 }
                 .tint(monitor.alerts.current.isEmpty ? Color.accentColor : .orange)
-                Spacer()
-                Toggle(L.t("Abrir al iniciar sesión"), isOn: Binding(
-                    get: { atLogin },
-                    set: { wanted in
-                        try? wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-                        atLogin = SMAppService.mainApp.status == .enabled
-                    }))
-                    .font(.caption)
             }
         }
         .padding(12)
@@ -145,11 +135,15 @@ struct ContentView: View {
         .background(PanelSky())
         .fixedSize(horizontal: false, vertical: true)
         .id(language)
-        .sheet(isPresented: $showLink) { LinkView(link: monitor.link).environmentObject(monitor) }
-        .sheet(isPresented: $showPhone) { PhoneView().environmentObject(phone) }
         .sheet(item: $selection) { DetailView(selection: $0).environmentObject(monitor) }
-        .sheet(isPresented: $showKeys) { KeysView().environmentObject(monitor) }
-        .sheet(isPresented: $showReport) { ReportView(lines: monitor.report) }
+        .sheet(item: $monitor.panel) { panel in
+            switch panel {
+            case .link: LinkView(link: monitor.link).environmentObject(monitor)
+            case .phone: PhoneView().environmentObject(phone)
+            case .keys: KeysView().environmentObject(monitor)
+            case .diagnostic: ReportView(lines: monitor.report)
+            }
+        }
     }
 
     private var header: some View {
@@ -175,17 +169,7 @@ struct ContentView: View {
                 }
             }
             Spacer()
-            Menu {
-                LanguageChoices(language: $language)
-            } label: {
-                Text("\(L.flags[language] ?? "") \(language.uppercased())")
-            }
-            .frame(width: 82)
-            .accessibilityLabel(L.t("Idioma") + ", " + L.languageName(language))
-            .help(L.t("Idioma") + " · " + L.languageName(language))
-            Button("📱 iPhone") { showPhone = true }
-            Button("⚙️ " + L.t("Claves")) { showKeys = true }
-            Button(L.t("Informe")) { showReport = true }
+            LinkButton(link: monitor.link) { monitor.panel = .link }
             Button { monitor.start() } label: { Image(systemName: "arrow.clockwise").font(.title2) }
                 .help(L.t("Actualizar"))
                 .disabled(!monitor.link.direct)
@@ -660,10 +644,11 @@ private struct WelcomeOwl: View {
     let launch: Date
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var finished = false
+    @AppStorage("welcomeOwl") private var welcome = true
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: finished || reduceMotion)) { tick in
-            let t = reduceMotion || finished ? 2 : max(0, tick.date.timeIntervalSince(launch))
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: finished || reduceMotion || !welcome)) { tick in
+            let t = !welcome || reduceMotion || finished ? 2 : max(0, tick.date.timeIntervalSince(launch))
             let wave = t < 2 ? sin(t * .pi) : 0
             let blink = mood == .awake && (0.78...0.93).contains(t)
             ZStack {

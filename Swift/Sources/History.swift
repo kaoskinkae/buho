@@ -43,6 +43,14 @@ final class History {
         run("insert or ignore into lect values(?,?,?,?)", [id, time, field, value])
     }
 
+    func temperatureRange(_ id: String, on date: Date) -> (Double, Double)? {
+        guard let day = Calendar.current.dateInterval(of: .day, for: date),
+              let row = run("select min(v),max(v) from lect where id=? and campo='t' and ts>=? and ts<?",
+                            [id, Int64(day.start.timeIntervalSince1970 * 1000), Int64(day.end.timeIntervalSince1970 * 1000)]).first,
+              let low = row[0], let high = row[1] else { return nil }
+        return (low, high)
+    }
+
     func event(_ id: String, _ time: Int64, _ active: Bool) {
         run("insert or ignore into ev values(?,?,?)", [id, time, Int64(active ? 1 : 0)])
     }

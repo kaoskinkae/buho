@@ -232,9 +232,9 @@ struct DailyLog: Codable, Equatable {
     mutating func record(_ engine: AlertEngine, at date: Date, interval: TimeInterval,
                          calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: date)
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
-        entries.removeAll { $0.date < yesterday }
-        readingDays.removeAll { $0 < yesterday }
+        let cutoff = calendar.date(byAdding: .day, value: -29, to: today) ?? today
+        entries.removeAll { $0.date < cutoff }
+        readingDays.removeAll { $0 < cutoff }
         if !observed(date, calendar: calendar) { readingDays.append(date) }
         if let prior = lastReading, date < prior || date.timeIntervalSince(prior) > max(90, interval * 2 + 30) {
             ongoing.removeAll()
