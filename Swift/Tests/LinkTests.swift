@@ -176,7 +176,8 @@ private func checkAlerts(_ history: History) throws {
     precondition(events(300) == [.door])
     precondition(events(300).isEmpty)
     door.active = false
-    precondition(events(450).isEmpty)
+    precondition(events(450) == [.doorClosed])
+    precondition(events(450).isEmpty && !engine.current.contains { $0.rule == .doorClosed })
     door.active = true
     precondition(events(600).isEmpty)
     precondition(events(1500).isEmpty)
@@ -190,5 +191,48 @@ private func checkAlerts(_ history: History) throws {
     precondition(events(2250).isEmpty && engine.current.isEmpty)
     precondition(BuhoLink.choose(["a":true, "z":true], preferred:["z"]) == "z")
     precondition(BuhoLink.choose(["a":true, "z":false], preferred:["z"]) == "a")
+    let legacy = Data(#"{"enabled":["door","activity"],"limits":["door",7],"leaderOnly":false,"sound":true}"#.utf8)
+    var migrated = try AlertSettings.decode(legacy)
+    precondition(migrated.enabled == [.door,.window,.activity,.vibration] && migrated.limit(.window) == 7)
+    migrated.enabled.remove(.window)
+    let saved = try AlertSettings.decode(JSONEncoder().encode(migrated))
+    precondition(saved == migrated)
+    var window = Sensor(id:"w", name:"Window", kind:.window, active:false, today:0, battery:nil, low:false, online:true)
+    door.kind = .door
+    door.active = false
+    config.enabled = [.doorClosed,.window]
+    func contacts(_ time: Double) -> [AlertRule] {
+        engine.evaluate(rooms:[], sensors:[door,window], at:now.addingTimeInterval(time),
+                        interval:150, settings:config, history:history, mayNotify:true).map(\.rule)
+    }
+    precondition(contacts(2400).isEmpty)
+    window.active = true
+    door.active = true
+    precondition(contacts(2550) == [.window])
+    window.active = false
+    door.active = false
+    precondition(contacts(2700) == [.doorClosed] && engine.current.isEmpty)
+    precondition(contacts(2700).isEmpty)
+    config.enabled = [.windowClosed,.doorClosed]
+    window.active = true
+    door.active = true
+    precondition(contacts(2850).isEmpty)
+    door.online = false
+    window.active = false
+    precondition(contacts(3000) == [.windowClosed])
+    door.online = true
+    door.active = false
+    precondition(contacts(3150).isEmpty)
+    door.active = true
+    precondition(contacts(3300).isEmpty)
+    door.active = false
+    precondition(contacts(4200).isEmpty)
+    door.kind = .vibration
+    door.active = true
+    config.enabled = [.activity]
+    precondition(contacts(4350).isEmpty)
+    config.enabled = [.vibration]
+    precondition(contacts(4500) == [.vibration])
+    print("Independent contacts, closure events, gaps, vibration and migration OK")
     print("Alert thresholds + duration + recovery + preference OK")
 }

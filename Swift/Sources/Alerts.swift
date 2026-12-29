@@ -1,18 +1,22 @@
 import Foundation
 
 enum AlertRule: String, CaseIterable, Codable, Identifiable {
-    case heat, humidity, drop, door, offline, battery, water, activity
+    case heat, humidity, drop, door, doorClosed, window, windowClosed, vibration, offline, battery, water, activity
     var id: String { rawValue }
     var title: String {
         switch self {
         case .heat: return L.t("Temperatura alta")
         case .humidity: return L.t("Humedad alta")
         case .drop: return L.t("Descenso en una hora")
-        case .door: return L.t("Puerta o ventana abierta")
+        case .door: return L.t("Puerta abierta")
+        case .doorClosed: return L.t("Puerta cerrada")
+        case .window: return L.t("Ventana abierta")
+        case .windowClosed: return L.t("Ventana cerrada")
+        case .vibration: return L.t("Vibración")
         case .offline: return L.t("Sensor sin conexión")
         case .battery: return L.t("Batería baja")
         case .water: return L.t("Agua detectada")
-        case .activity: return L.t("Movimiento, vibración y cajones")
+        case .activity: return L.t("Movimiento y cajones")
         }
     }
 
@@ -22,6 +26,10 @@ enum AlertRule: String, CaseIterable, Codable, Identifiable {
         case .humidity: return "humidity"
         case .drop: return "thermometer.low"
         case .door: return "door.left.hand.open"
+        case .doorClosed: return "door.left.hand.closed"
+        case .window: return "window.vertical.open"
+        case .windowClosed: return "window.vertical.closed"
+        case .vibration: return "waveform.path"
         case .offline: return "wifi.slash"
         case .battery: return "battery.25percent"
         case .water: return "drop.triangle"
@@ -34,7 +42,7 @@ enum AlertRule: String, CaseIterable, Codable, Identifiable {
         case .heat: return -10...55
         case .humidity: return 10...100
         case .drop: return 1...20
-        case .door: return 0...120
+        case .door, .window: return 0...120
         case .offline: return 1...180
         case .battery: return 1...50
         default: return nil
@@ -57,7 +65,7 @@ enum AlertRule: String, CaseIterable, Codable, Identifiable {
         case .heat: return "≥ \(value) °C"
         case .humidity: return "≥ \(value) %"
         case .drop: return "↓ \(value) °C"
-        case .door, .offline: return value == 0 ? L.t("Al abrir") : "\(value) min"
+        case .door, .window, .offline: return value == 0 ? L.t("Al abrir") : "\(value) min"
         case .battery: return "≤ \(value) %"
         default: return ""
         }
@@ -65,7 +73,8 @@ enum AlertRule: String, CaseIterable, Codable, Identifiable {
 }
 
 struct AlertSettings: Codable, Equatable {
-    var enabled: Set<AlertRule> = [.water, .activity, .battery, .door]
+    var enabled: Set<AlertRule> = [.water, .activity, .battery, .door, .window, .vibration]
+    private var separateContacts: Bool? = true
     var limits: [AlertRule: Int] = [:]
     var leaderOnly = true
     var sound = true
@@ -78,7 +87,18 @@ struct AlertSettings: Codable, Equatable {
 
     static func load() -> Self {
         guard let data = UserDefaults.standard.data(forKey: "alertSettings"),
-              let settings = try? JSONDecoder().decode(Self.self, from: data) else { return Self() }
+              let settings = try? decode(data) else { return Self() }
+        return settings
+    }
+
+    static func decode(_ data: Data) throws -> Self {
+        var settings = try JSONDecoder().decode(Self.self, from: data)
+        if settings.separateContacts == nil {
+            if settings.enabled.contains(.door) { settings.enabled.insert(.window) }
+            settings.limits[.window] = settings.limits[.door]
+            if settings.enabled.contains(.activity) { settings.enabled.insert(.vibration) }
+            settings.separateContacts = true
+        }
         return settings
     }
 }
@@ -95,6 +115,7 @@ struct AlertItem: Identifiable {
 
 struct AlertEngine {
     private var started: [String: Date] = [:]
+    private var openContacts: [String: Kind] = [:]
     private var previous: Date?
     private(set) var current: [AlertItem] = []
     private(set) var recent: [AlertItem] = []
@@ -105,6 +126,7 @@ struct AlertEngine {
         // Count only consecutive observations, never time spent asleep or without readings.
         if let prior = previous, date < prior || date.timeIntervalSince(prior) > max(90, interval * 2 + 30) {
             started.removeAll()
+            openContacts.removeAll()
         }
         previous = date
         var live: [AlertItem] = []
@@ -139,23 +161,39 @@ struct AlertEngine {
                 check(.drop, r.id, r.name, String(format: "−%.1f °C", locale: L.locale, old - r.temperature))
             }
         }
+        var openNow: [String: Kind] = [:]
+        var closures: [AlertItem] = []
         for s in sensors {
             device(s.id, s.name, s.online, s.battery)
-            guard s.online, s.active == true else { continue }
+            guard s.online, let active = s.active else { continue }
+            if s.kind == .door || s.kind == .window {
+                let opening: AlertRule = s.kind == .door ? .door : .window
+                let closing: AlertRule = s.kind == .door ? .doorClosed : .windowClosed
+                if active {
+                    openNow[s.id] = s.kind
+                    check(opening, s.id, s.name, "", delay: settings.limit(opening))
+                } else if openContacts[s.id] == s.kind, settings.enabled.contains(closing) {
+                    // A closure is a one-time event, never an ongoing alarm.
+                    closures.append(AlertItem(rule: closing, device: s.id, name: s.name, detail: "", since: date))
+                }
+                continue
+            }
+            guard active else { continue }
             switch s.kind {
             case .water: check(.water, s.id, s.name, "")
-            case .door, .window: check(.door, s.id, s.name, "", delay: settings.limit(.door))
+            case .vibration: check(.vibration, s.id, s.name, "")
             default: check(.activity, s.id, s.name, s.stateText)
             }
         }
+        openContacts = openNow
         started = started.filter { seen.contains($0.key) }
         let existing = Set(current.map(\.id))
-        recent.insert(contentsOf: live.filter { !existing.contains($0.id) }, at: 0)
+        recent.insert(contentsOf: closures + live.filter { !existing.contains($0.id) }, at: 0)
         recent = Array(recent.prefix(50))
         current = live
         announced.formIntersection(live.map(\.id))
         guard mayNotify else { return [] }
-        var fresh: [AlertItem] = []
+        var fresh = closures
         for item in live where announced.insert(item.id).inserted { fresh.append(item) }
         return fresh
     }

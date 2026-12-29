@@ -6,7 +6,7 @@
 <p align="center">Compare as temperaturas das divisões e verifique no Mac se deixou uma janela aberta com os sensores SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descarregar Búho para Mac</a></strong><br>
-  <sub>v16 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v17 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Portas, movimento e água](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Uma semana na sala](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Capturas em espanhol com dados de exemplo. Selecione uma imagem para a ampliar.</sub></p>
+
+**v17** &nbsp; Escolha avisos de abertura e fecho separados para portas e janelas. A vibração tem um interruptor próprio.
 
 **v16** &nbsp; Escolha o idioma pela bandeira e pelo nome no painel ou na barra de menus.
 

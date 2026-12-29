@@ -502,12 +502,24 @@ struct AlertCenter: View {
                 Text(L.t("Esta sesión")).tag(2)
             }.pickerStyle(.segmented).labelsHidden()
             if section == 0 {
-                VStack(spacing: 0) {
-                    ForEach(AlertRule.allCases) { rule in
-                        ruleRow(rule)
-                        if rule != .activity { Divider() }
-                    }
-                }.padding(.horizontal, 14).padding(.vertical, 4).modifier(PanelSurface())
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(AlertRule.allCases.filter { $0 != .doorClosed && $0 != .windowClosed }) { rule in
+                            if rule == .door || rule == .window {
+                                contactRow(rule)
+                            } else {
+                                ruleRow(rule)
+                                if rule == .vibration {
+                                    Text(L.t("Solo con sensor de vibración. No distingue viento de golpes."))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.leading, 34).padding(.bottom, 8)
+                                }
+                            }
+                            if rule != .activity { Divider() }
+                        }
+                    }.padding(.horizontal, 14).padding(.vertical, 4)
+                }.modifier(PanelSurface())
                 VStack(alignment: .leading, spacing: 9) {
                     Toggle(L.t("Avisar solo en el Mac que consulta Tuya"), isOn: toggle(\.leaderOnly))
                     Toggle(L.t("Sonido de las alertas"), isOn: toggle(\.sound))
@@ -565,6 +577,39 @@ struct AlertCenter: View {
         }
     }
 
+    private func enabledBinding(_ rule: AlertRule) -> Binding<Bool> {
+        Binding(get: { monitor.rules.enabled.contains(rule) }, set: { value in
+            var next = monitor.rules
+            if value { next.enabled.insert(rule) } else { next.enabled.remove(rule) }
+            monitor.saveRules(next)
+        })
+    }
+
+    private func contactRow(_ rule: AlertRule) -> some View {
+        let closing: AlertRule = rule == .door ? .doorClosed : .windowClosed
+        let name = L.t(rule == .door ? "Puerta" : "Ventana")
+        let delay = monitor.rules.limit(rule)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                Image(systemName: rule.symbol).foregroundStyle(tint(rule)).frame(width: 24)
+                Text(name).font(.callout.bold())
+            }
+            HStack(spacing: 12) {
+                Toggle(L.t("Al abrir"), isOn: enabledBinding(rule)).accessibilityLabel(rule.title)
+                HStack(spacing: 4) {
+                    Text("\(delay) min").monospacedDigit()
+                    Stepper(rule.title, value: Binding(get: { monitor.rules.limit(rule) }, set: { value in
+                        var next = monitor.rules
+                        next.limits[rule] = value
+                        monitor.saveRules(next)
+                    }), in: rule.range ?? 0...120).labelsHidden()
+                }.disabled(!monitor.rules.enabled.contains(rule))
+                Spacer()
+                Toggle(L.t("Al cerrar"), isOn: enabledBinding(closing)).accessibilityLabel(closing.title)
+            }.toggleStyle(.checkbox).padding(.leading, 34)
+        }.padding(.vertical, 9)
+    }
+
     private func ruleRow(_ rule: AlertRule) -> some View {
         let enabled = monitor.rules.enabled.contains(rule)
         let limit = monitor.rules.limit(rule)
@@ -580,11 +625,7 @@ struct AlertCenter: View {
                     monitor.saveRules(next)
                 }), in:range).labelsHidden()
             }
-            Toggle(rule.title, isOn:Binding(get: { monitor.rules.enabled.contains(rule) },set:{ value in
-                var next = monitor.rules
-                if value { next.enabled.insert(rule) } else { next.enabled.remove(rule) }
-                monitor.saveRules(next)
-            })).labelsHidden().toggleStyle(.switch).controlSize(.small)
+            Toggle(rule.title, isOn: enabledBinding(rule)).labelsHidden().toggleStyle(.switch).controlSize(.small)
         }.frame(height:43)
     }
 }

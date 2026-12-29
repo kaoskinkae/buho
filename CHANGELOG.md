@@ -1,5 +1,10 @@
 # Changelog
 
+## v17 · Door, window and vibration alerts
+- Configure opening delays and closing notifications independently for doors and windows. Closing alerts start disabled and appear in session history when a previously open contact closes.
+- Existing opening settings apply to both groups. Vibration inherits the previous activity setting and can now be muted separately.
+- Changes between readings may be missed. Vibration alone cannot identify wind or a slammed door.
+
 ## v16 · Language menus
 - Choose from six languages with flags and native names in the dashboard and menu bar. Native macOS menus use the selected language on the next launch.
 
