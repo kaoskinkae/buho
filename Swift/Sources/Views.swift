@@ -171,11 +171,14 @@ struct ContentView: View {
                 }
             }
             Spacer()
-            Picker("", selection: $language) {
-                ForEach(L.codes, id: \.self) { Text($0.uppercased()).tag($0) }
+            Menu {
+                LanguageChoices(language: $language)
+            } label: {
+                Text("\(L.flags[language] ?? "") \(language.uppercased())")
             }
-            .labelsHidden()
-            .frame(width: 70)
+            .frame(width: 82)
+            .accessibilityLabel(L.t("Idioma") + ", " + L.languageName(language))
+            .help(L.t("Idioma") + " · " + L.languageName(language))
             Button("📱 iPhone") { showPhone = true }
             Button("⚙️ " + L.t("Claves")) { showKeys = true }
             Button(L.t("Informe")) { showReport = true }
@@ -583,5 +586,26 @@ struct AlertCenter: View {
                 monitor.saveRules(next)
             })).labelsHidden().toggleStyle(.switch).controlSize(.small)
         }.frame(height:43)
+    }
+}
+
+struct LanguageChoices: View {
+    @Binding var language: String
+
+    var body: some View {
+        Picker(L.t("Idioma"), selection: Binding(
+            get: { language },
+            set: { code in
+                // AppKit reads the app-specific language when it builds native menus at launch.
+                UserDefaults.standard.set([code], forKey: "AppleLanguages")
+                language = code
+            }
+        )) {
+            ForEach(L.codes, id: \.self) { code in
+                Text("\(L.flags[code] ?? "") \(L.languageName(code))").tag(code)
+            }
+        }
+        .pickerStyle(.inline)
+        .labelsHidden()
     }
 }

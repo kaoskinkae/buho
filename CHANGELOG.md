@@ -1,5 +1,8 @@
 # Changelog
 
+## v16 · Language menus
+- Choose from six languages with flags and native names in the dashboard and menu bar. Native macOS menus use the selected language on the next launch.
+
 ## v15 · Alert center and preferred Mac
 - Configure temperature, humidity, hourly temperature drop, open doors, offline sensors, battery, water and activity alerts. Review active alerts and the last 50 alerts of the current session.
 - Notifications default to the Mac polling Tuya. Alert settings are local to each Mac.

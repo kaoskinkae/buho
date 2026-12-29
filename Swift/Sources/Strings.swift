@@ -4,6 +4,14 @@ import Foundation
 enum L {
     static let codes = ["es", "en", "fr", "de", "it", "pt"]
 
+    static let flags = ["es": "🇪🇸", "en": "🇬🇧", "fr": "🇫🇷", "de": "🇩🇪", "it": "🇮🇹", "pt": "🇵🇹"]
+
+    static func languageName(_ code: String) -> String {
+        let locale = Locale(identifier: code)
+        let name = locale.localizedString(forLanguageCode: code) ?? code
+        return name.capitalized(with: locale)
+    }
+
     static var code: String {
         let saved = UserDefaults.standard.string(forKey: "idioma")
             ?? String((Locale.preferredLanguages.first ?? "en").prefix(2))
@@ -19,6 +27,7 @@ enum L {
 
     // en, fr, de, it, pt
     private static let table: [String: [String]] = [
+        "Idioma": ["Language", "Langue", "Sprache", "Lingua", "Idioma"],
         "Red local": ["Local network", "Réseau local", "Lokales Netzwerk", "Rete locale", "Rede local"],
         "Actívalo en cada Mac con las mismas claves de Tuya para compartir lecturas e historial.": ["Enable this on each Mac with the same Tuya keys to share readings and history.", "Activez cette option sur chaque Mac avec les mêmes clés Tuya pour partager les mesures et l’historique.", "Aktiviere die Funktion auf jedem Mac mit denselben Tuya-Schlüsseln, um Messwerte und Verlauf zu teilen.", "Attivalo su ogni Mac con le stesse chiavi Tuya per condividere letture e cronologia.", "Ative em cada Mac com as mesmas chaves Tuya para partilhar leituras e histórico."],
         "Este Mac": ["This Mac", "Ce Mac", "Dieser Mac", "Questo Mac", "Este Mac"],

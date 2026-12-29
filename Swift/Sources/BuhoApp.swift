@@ -77,6 +77,7 @@ struct MenuView: View {
 @main
 struct BuhoApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @AppStorage("idioma") private var language = L.code
     @StateObject private var monitor: Monitor
     @StateObject private var phone: Phone
 
@@ -98,7 +99,7 @@ struct BuhoApp: App {
         }
 
         MenuBarExtra {
-            MenuView().environmentObject(monitor)
+            MenuView().environmentObject(monitor).id(language)
         } label: {
             Image(nsImage: owlImage(alert: monitor.hasAlert))
         }

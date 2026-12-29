@@ -6,6 +6,7 @@ struct AppActions: View {
     @AppStorage("idioma") private var language = L.code
 
     var body: some View {
+        Menu(L.t("Idioma")) { LanguageChoices(language: $language) }
         Toggle("Liquid Glass", isOn: $glass)
         Button(L.t("Centro de alertas")) { BuboPanel.alerts.show(AlertCenter(monitor: monitor)) }
         Button(L.t("Acerca de Búho")) { BuboPanel.about.show(AboutView()) }

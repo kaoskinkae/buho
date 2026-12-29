@@ -6,7 +6,7 @@
 <p align="center">Compare rooms, check whether you left a window open and follow your SmartLife sensors from your Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Download Búho for Mac</a></strong><br>
-  <sub>v15 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v16 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Doors, motion and water](Screenshots/sensors.png)](Screenshots/sensors.png) | [![A week in the living room](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Screenshots show the Spanish interface with sample data. Select an image to enlarge it.</sub></p>
+
+**v16** &nbsp; Choose your language by flag and name from the dashboard or the menu bar.
 
 **v15** &nbsp; Configure the alert center and choose a preferred Mac to poll Tuya. Liquid Glass is optional and off by default. [Liquid Glass](Screenshots/glass.png) · [PDF (ES)](https://github.com/kaoskinkae/buho/releases/download/v15/Buho-Link-3-Mac.pdf)
 

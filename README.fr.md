@@ -6,7 +6,7 @@
 <p align="center">Comparez la température des pièces et vérifiez depuis votre Mac si une fenêtre est restée ouverte grâce à vos capteurs SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Télécharger Búho pour Mac</a></strong><br>
-  <sub>v15 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v16 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Portes, mouvement et eau](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Une semaine dans le salon](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Interface en espagnol avec des données fictives. Cliquez sur une image pour l’agrandir.</sub></p>
+
+**v16** &nbsp; Choisissez votre langue par son drapeau et son nom dans le panneau ou la barre des menus.
 
 **v15** &nbsp; Configurez les alertes et choisissez le Mac prioritaire pour interroger Tuya. Liquid Glass est désactivé par défaut. [Liquid Glass](Screenshots/glass.png) · [PDF (ES)](https://github.com/kaoskinkae/buho/releases/download/v15/Buho-Link-3-Mac.pdf)
 
