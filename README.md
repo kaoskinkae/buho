@@ -6,7 +6,7 @@
 <p align="center">Compare rooms, check whether you left a window open and follow your SmartLife sensors from your Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Download Búho for Mac</a></strong><br>
-  <sub>v20 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v21 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Doors, motion and water](Screenshots/sensors.png)](Screenshots/sensors.png) | [![A week in the living room](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Screenshots show the Spanish interface with sample data. Select an image to enlarge it.</sub></p>
+
+**v21** &nbsp; Open Options directly from the dashboard using the gear to the left of Búho Link.
 
 **v20** &nbsp; Búho runs in the menu bar and hides its Dock icon by default. Click the owl and uncheck Options → Hide from Dock to show it again.
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v21 · Dashboard shortcut to Options
+- Open the same Options menu from the gear to the left of Búho Link. The entire 44 × 40 point button is clickable.
+
 ## v20 · Menu bar mode
 - Búho hides its Dock icon by default. Closing the dashboard keeps monitoring active while the Mac is awake.
 - Click the owl in the menu bar to reopen the dashboard or access Reports and Options. Uncheck Options → Hide from Dock to restore the Dock icon. Each Mac remembers its own preference.

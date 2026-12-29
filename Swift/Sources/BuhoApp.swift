@@ -151,7 +151,7 @@ private struct PanelCommand: View {
     }
 }
 
-private struct OptionCommands: View {
+struct OptionCommands: View {
     @ObservedObject var monitor: Monitor
     @AppStorage("idioma") private var language = L.code
     @AppStorage("liquidGlass") private var glass = false

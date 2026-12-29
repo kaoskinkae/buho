@@ -169,6 +169,22 @@ struct ContentView: View {
                 }
             }
             Spacer()
+            Menu {
+                OptionCommands(monitor: monitor)
+            } label: {
+                Image(systemName: "gearshape")
+                    .resizable().scaledToFit()
+                    .frame(width: 24, height: 24)
+                    .frame(width: 44, height: 40)
+                    .background(.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+                    .contentShape(Rectangle())
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .help(L.t("Opciones"))
+            .accessibilityLabel(L.t("Opciones"))
+            .padding(.trailing, 8)
             LinkButton(link: monitor.link) { monitor.panel = .link }
             Button { monitor.start() } label: { Image(systemName: "arrow.clockwise").font(.title2) }
                 .help(L.t("Actualizar"))

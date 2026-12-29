@@ -6,7 +6,7 @@
 <p align="center">Confronta le temperature delle stanze e controlla dal Mac se una finestra è rimasta aperta con i sensori SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Scarica Búho per Mac</a></strong><br>
-  <sub>v20 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v21 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Porte, movimento e acqua](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Una settimana in soggiorno](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Schermate in spagnolo con dati di esempio. Seleziona un’immagine per ingrandirla.</sub></p>
+
+**v21** &nbsp; Apri le opzioni dal pannello facendo clic sull’ingranaggio a sinistra di Búho Link.
 
 **v20** &nbsp; Búho resta nella barra dei menu e nasconde la sua icona nel Dock per impostazione predefinita. Per mostrarla, fai clic sul gufo e deseleziona Opzioni → Nascondi dal Dock.
 
