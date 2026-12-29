@@ -1,5 +1,9 @@
 # Changelog
 
+## v20 · Menu bar mode
+- Búho hides its Dock icon by default. Closing the dashboard keeps monitoring active while the Mac is awake.
+- Click the owl in the menu bar to reopen the dashboard or access Reports and Options. Uncheck Options → Hide from Dock to restore the Dock icon. Each Mac remembers its own preference.
+
 ## v19 · Reports and Options
 - Open Reports from the menu bar or owl to see daily summaries, up to 30 days of local incidents, today’s temperature range, battery levels and Tuya diagnostics.
 - Save individual or combined A4 PDF reports for incidents, temperatures and batteries. Tuya diagnostics stay out of the PDF.

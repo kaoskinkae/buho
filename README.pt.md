@@ -6,7 +6,7 @@
 <p align="center">Compare as temperaturas das divisões e verifique no Mac se deixou uma janela aberta com os sensores SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descarregar Búho para Mac</a></strong><br>
-  <sub>v19 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v20 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Portas, movimento e água](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Uma semana na sala](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Capturas em espanhol com dados de exemplo. Selecione uma imagem para a ampliar.</sub></p>
+
+**v20** &nbsp; O Búho fica na barra de menus e oculta o ícone da Dock por predefinição. Para voltar a vê-lo, clique na coruja e desmarque Opções → Ocultar da Dock.
 
 **v19** &nbsp; Em Relatórios encontra até 30 dias de ocorrências, mínimas e máximas de hoje, pilhas e exportação em PDF. Em Opções encontra idioma, alertas e ligações.
 

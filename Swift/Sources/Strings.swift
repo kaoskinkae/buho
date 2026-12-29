@@ -148,6 +148,7 @@ enum L {
         "Ajustes (claves de SmartLife)": ["Settings (SmartLife keys)", "Réglages (clés SmartLife)", "Einstellungen (SmartLife-Schlüssel)", "Impostazioni (chiavi SmartLife)", "Definições (chaves SmartLife)"],
         "Ver desde el iPhone (wifi de casa)": ["View on iPhone (home Wi-Fi)", "Voir sur iPhone (Wi-Fi maison)", "Auf dem iPhone ansehen (Heim-WLAN)", "Vedi su iPhone (Wi-Fi di casa)", "Ver no iPhone (Wi-Fi de casa)"],
         "Mostrar dirección y PIN": ["Show address and PIN", "Afficher l’adresse et le PIN", "Adresse und PIN zeigen", "Mostra indirizzo e PIN", "Mostrar endereço e PIN"],
+        "Ocultar del Dock": ["Hide from Dock", "Masquer dans le Dock", "Im Dock ausblenden", "Nascondi dal Dock", "Ocultar da Dock"],
         "Abrir al iniciar sesión": ["Open at login", "Ouvrir à la connexion", "Beim Anmelden öffnen", "Apri all’accesso", "Abrir ao iniciar sessão"],
         "Salir": ["Quit", "Quitter", "Beenden", "Esci", "Sair"],
         "En el iPhone, con el wifi de casa, abre Safari y escribe:": ["On your iPhone, on home Wi-Fi, open Safari and type:", "Sur l’iPhone, en Wi-Fi maison, ouvrez Safari et saisissez :", "Öffne auf dem iPhone im Heim-WLAN Safari und gib ein:", "Sull’iPhone, col Wi-Fi di casa, apri Safari e scrivi:", "No iPhone, na Wi-Fi de casa, abra o Safari e escreva:"],

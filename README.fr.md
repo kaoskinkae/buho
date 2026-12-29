@@ -6,7 +6,7 @@
 <p align="center">Comparez la température des pièces et vérifiez depuis votre Mac si une fenêtre est restée ouverte grâce à vos capteurs SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Télécharger Búho pour Mac</a></strong><br>
-  <sub>v19 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v20 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Portes, mouvement et eau](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Une semaine dans le salon](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Interface en espagnol avec des données fictives. Cliquez sur une image pour l’agrandir.</sub></p>
+
+**v20** &nbsp; Búho reste dans la barre des menus et masque son icône dans le Dock par défaut. Cliquez sur le hibou et décochez Options → Masquer dans le Dock pour la rétablir.
 
 **v19** &nbsp; Rapports regroupe les incidents sur 30 jours, les températures extrêmes du jour, les piles et l’export PDF. Options regroupe la langue, les alertes et les connexions.
 

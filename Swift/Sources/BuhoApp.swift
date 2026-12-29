@@ -8,6 +8,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         UNUserNotificationCenter.current().delegate = self
     }
 
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let hidden = UserDefaults.standard.object(forKey: "hideDock") as? Bool ?? true
+        Self.applyDockPreference(hidden)
+    }
+
+    @MainActor
+    static func applyDockPreference(_ hidden: Bool) {
+        let policy: NSApplication.ActivationPolicy = hidden ? .accessory : .regular
+        guard NSApp.activationPolicy() != policy else { return }
+        let window = NSApp.keyWindow
+        guard NSApp.setActivationPolicy(policy) else { return }
+        if let window, window.isVisible {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        }
+    }
+
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
         willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         notification.request.content.sound == nil ? [.banner, .list] : [.banner, .list, .sound]
@@ -140,6 +157,7 @@ private struct OptionCommands: View {
     @AppStorage("liquidGlass") private var glass = false
     @AppStorage("welcomeOwl") private var welcome = true
     @AppStorage("keepOwlAwake") private var awake = false
+    @AppStorage("hideDock") private var hideDock = true
     @State private var atLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -155,6 +173,10 @@ private struct OptionCommands: View {
         PanelCommand(monitor: monitor, panel: .link, title: "Búho Link")
         PanelCommand(monitor: monitor, panel: .phone, title: "iPhone")
         Divider()
+        Toggle(L.t("Ocultar del Dock"), isOn: Binding(get: { hideDock }, set: { hidden in
+            AppDelegate.applyDockPreference(hidden)
+            hideDock = NSApp.activationPolicy() == .accessory
+        }))
         Toggle(L.t("Abrir al iniciar sesión"), isOn: Binding(get: { atLogin }, set: { wanted in
             try? wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
             atLogin = SMAppService.mainApp.status == .enabled
