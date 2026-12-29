@@ -3,6 +3,9 @@ import Foundation
 @main
 struct LinkTests {
     @MainActor static func main() async throws {
+        let cycle = (0...24).map(WingCycle.lift)
+        precondition(cycle.indices.filter { cycle[$0] == 1 } == [6, 18])
+        precondition(cycle.indices.filter { cycle[$0] == 0 } == [0, 12, 24])
         try checkReleases()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

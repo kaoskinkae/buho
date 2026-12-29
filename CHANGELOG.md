@@ -1,5 +1,11 @@
 # Changelog
 
+## v22 · A new Options window and a signal for fresh readings
+- Open Options from the dashboard gear or the owl in the menu bar. General settings, owl behavior, connections and alerts now share one window in six languages.
+- The gear is now 20 points wide with a softer background. Its 44 × 40 point click area is unchanged.
+- Two quiet wingbeats mark a successful sensor refresh or a newer Búho Link reading. Cached data, failed requests and repeated history syncs do not trigger the animation.
+- Wingbeats are enabled by default. Turn them off under Owl personality or use Reduce Motion in macOS.
+
 ## v21 · Dashboard shortcut to Options
 - Open the same Options menu from the gear to the left of Búho Link. The entire 44 × 40 point button is clickable.
 

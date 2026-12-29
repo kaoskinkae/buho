@@ -245,3 +245,10 @@ struct DailyLog: Codable, Equatable {
         lastReading = date
     }
 }
+
+enum WingCycle {
+    static func lift(_ frame: Int) -> Double {
+        guard frame > 0, frame < 24 else { return 0 }
+        return (1 - cos(Double(frame % 12) * .pi / 6)) / 2
+    }
+}

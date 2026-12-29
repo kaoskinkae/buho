@@ -6,7 +6,7 @@
 <p align="center">Compare as temperaturas das divisões e verifique no Mac se deixou uma janela aberta com os sensores SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descarregar Búho para Mac</a></strong><br>
-  <sub>v21 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,17 @@
 | [![Portas, movimento e água](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Uma semana na sala](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Capturas em espanhol com dados de exemplo. Selecione uma imagem para a ampliar.</sub></p>
+
+## [Novidades do Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+
+**Dois batimentos de asas** · A coruja bate as asas duas vezes ao receber uma nova leitura da Tuya ou do Búho Link. Fica imóvel durante a espera, em caso de erro ou ao mostrar dados guardados.
+
+**Uma janela para as opções** · A engrenagem à esquerda de Búho Link é mais pequena e mantém a mesma área de clique. A janela reúne definições gerais, personalidade, ligações e alertas. Pode desativar a animação em **Personalidade da coruja**. O Búho também respeita «Reduzir movimento».
+
+<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Pré-visualização das opções em espanhol"></a></p>
+
+<details>
+<summary>Versões anteriores</summary>
 
 **v21** &nbsp; Abra as opções no painel clicando na engrenagem à esquerda de Búho Link.
 
@@ -32,6 +43,8 @@
 **v16** &nbsp; Escolha o idioma pela bandeira e pelo nome no painel ou na barra de menus.
 
 **v15** &nbsp; Configure os alertas e escolha o Mac preferido para consultar a Tuya. O Liquid Glass está desativado por predefinição. [Liquid Glass](Screenshots/glass.png) · [PDF (ES)](https://github.com/kaoskinkae/buho/releases/download/v15/Buho-Link-3-Mac.pdf)
+
+</details>
 
 Veja a contagem decrescente para a próxima leitura de temperatura e humidade, consulte os dados guardados ao abrir e procure atualizações no menu da coruja.
 

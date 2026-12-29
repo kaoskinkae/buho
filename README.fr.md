@@ -6,7 +6,7 @@
 <p align="center">Comparez la température des pièces et vérifiez depuis votre Mac si une fenêtre est restée ouverte grâce à vos capteurs SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Télécharger Búho pour Mac</a></strong><br>
-  <sub>v21 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,17 @@
 | [![Portes, mouvement et eau](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Une semaine dans le salon](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Interface en espagnol avec des données fictives. Cliquez sur une image pour l’agrandir.</sub></p>
+
+## [Nouveautés de Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+
+**Deux battements d’ailes** · Le hibou bat des ailes à chaque nouvelle mesure de Tuya ou Búho Link. Il reste immobile pendant l’attente, en cas d’erreur ou lors du chargement des données en mémoire.
+
+**Une fenêtre pour les options** · Cliquez sur la roue dentée à gauche de Búho Link. Plus petite, elle conserve sa zone de clic. Retrouvez les réglages généraux, les connexions et les alertes. Désactivez les battements dans **Personnalité du hibou**. Búho respecte aussi « Réduire les animations ».
+
+<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Aperçu des options en espagnol"></a></p>
+
+<details>
+<summary>Versions précédentes</summary>
 
 **v21** &nbsp; Ouvrez les options depuis le panneau en cliquant sur la roue dentée à gauche de Búho Link.
 
@@ -32,6 +43,8 @@
 **v16** &nbsp; Choisissez votre langue par son drapeau et son nom dans le panneau ou la barre des menus.
 
 **v15** &nbsp; Configurez les alertes et choisissez le Mac prioritaire pour interroger Tuya. Liquid Glass est désactivé par défaut. [Liquid Glass](Screenshots/glass.png) · [PDF (ES)](https://github.com/kaoskinkae/buho/releases/download/v15/Buho-Link-3-Mac.pdf)
+
+</details>
 
 Suivez le compte à rebours avant le prochain relevé de température et d’humidité, retrouvez les dernières mesures au démarrage et recherchez les mises à jour depuis le menu du hibou.
 

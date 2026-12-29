@@ -23,6 +23,7 @@ struct AppActions: View {
 final class BuboPanel: NSPanel {
     static let about = BuboPanel()
     static let alerts = BuboPanel()
+    static let settings = BuboPanel()
     static let daily = BuboPanel()
     static let reports = BuboPanel()
     static let updates = BuboPanel()

@@ -34,7 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 }
 
 /// White owl for the menu bar, with a red dot when something needs attention.
-func owlImage(_ mood: OwlMood, size: Double = 18) -> NSImage {
+func owlImage(_ mood: OwlMood, size: Double = 18, lift: Double = 0) -> NSImage {
     let image = NSImage(size: NSSize(width: size, height: size), flipped: true) { _ in
         let scale = size / 512.0
         func oval(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> NSBezierPath {
@@ -48,10 +48,37 @@ func owlImage(_ mood: OwlMood, size: Double = 18) -> NSImage {
             return path
         }
         NSColor.white.setFill()
+        if lift > 0 {
+            // The wing tips sweep upward while the head and eyes stay still.
+            for side in [1.0, -1.0] {
+                func point(_ x: Double, _ y: Double) -> NSPoint {
+                    NSPoint(x: (256 + side * (x - 256)) * scale, y: y * scale)
+                }
+                let tip = point(70 - 64 * lift, 386 - 275 * lift)
+                let wing = NSBezierPath()
+                wing.move(to: point(119, 277))
+                wing.curve(to: tip, controlPoint1: point(66, 234), controlPoint2: point(49, 310 - 150 * lift))
+                wing.curve(to: point(138, 426), controlPoint1: point(14, 403 - 96 * lift), controlPoint2: point(57, 442))
+                wing.close()
+                wing.fill()
+            }
+        }
         triangle([(60, 20), (200, 100), (70, 230)]).fill()
         triangle([(452, 20), (312, 100), (442, 230)]).fill()
         oval(56, 70, 400, 430).fill()
         NSGraphicsContext.current?.compositingOperation = .clear
+        if lift > 0 {
+            for x in [102.0, 410.0] {
+                let seam = NSBezierPath()
+                let sign = x < 256 ? 1.0 : -1.0
+                seam.move(to: NSPoint(x: x * scale, y: 297 * scale))
+                seam.curve(to: NSPoint(x: (x + sign * 44) * scale, y: 430 * scale),
+                           controlPoint1: NSPoint(x: (x - sign * 22) * scale, y: 336 * scale),
+                           controlPoint2: NSPoint(x: (x + sign * 5) * scale, y: 396 * scale))
+                seam.lineWidth = 27 * scale * lift
+                seam.stroke()
+            }
+        }
         for x in [172.0, 340.0] {
             if mood == .asleep {
                 let lid = NSBezierPath()
@@ -84,7 +111,35 @@ func owlImage(_ mood: OwlMood, size: Double = 18) -> NSImage {
     return image
 }
 
+@MainActor
+private final class WingMotion: ObservableObject {
+    @Published private(set) var lift = 0.0
+    private var animation: Task<Void, Never>?
+
+    func play() {
+        animation?.cancel()
+        lift = 0
+        guard enabled else { return }
+        animation = Task { [weak self] in
+            let start = ContinuousClock.now
+            for frame in 1...24 {
+                do { try await Task.sleep(until: start + .milliseconds(frame * 40), clock: .continuous) }
+                catch { return }
+                guard let self, !Task.isCancelled else { return }
+                guard self.enabled else { self.lift = 0; return }
+                self.lift = WingCycle.lift(frame)
+            }
+        }
+    }
+
+    private var enabled: Bool {
+        !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion &&
+        (UserDefaults.standard.object(forKey: "wingBeats") as? Bool ?? true)
+    }
+}
+
 struct MenuView: View {
+    @EnvironmentObject var phone: Phone
     @EnvironmentObject var monitor: Monitor
     @Environment(\.openWindow) private var openWindow
     var body: some View {
@@ -93,7 +148,7 @@ struct MenuView: View {
             NSApp.activate(ignoringOtherApps: true)
         }
         Menu(L.t("Informes")) { ReportCommands(monitor: monitor) }
-        Menu(L.t("Opciones")) { OptionCommands(monitor: monitor) }
+        Button(L.t("Opciones") + "…") { SettingsWindow.show(monitor, phone) }
         Divider()
         AppActions(monitor: monitor)
         Divider()
@@ -108,9 +163,13 @@ struct BuhoApp: App {
     @AppStorage("keepOwlAwake") private var awake = false
     @StateObject private var monitor: Monitor
     @StateObject private var phone: Phone
+    @StateObject private var wings: WingMotion
 
     init() {
         let monitor = Monitor()
+        let motion = WingMotion()
+        _wings = StateObject(wrappedValue: motion)
+        monitor.onNewReading = { [weak motion] in motion?.play() }
         _monitor = StateObject(wrappedValue: monitor)
         _phone = StateObject(wrappedValue: Phone(monitor: monitor))
     }
@@ -122,16 +181,19 @@ struct BuhoApp: App {
         .windowResizability(.contentSize)
         .commands {
             CommandMenu(L.t("Informes")) { ReportCommands(monitor: monitor) }
-            CommandMenu(L.t("Opciones")) { OptionCommands(monitor: monitor) }
+            CommandMenu(L.t("Opciones")) {
+                Button(L.t("Opciones") + "…") { SettingsWindow.show(monitor, phone) }
+                    .keyboardShortcut(",", modifiers: .command)
+            }
             CommandGroup(replacing: .appInfo) {
                 AppActions(monitor: monitor)
             }
         }
 
         MenuBarExtra {
-            MenuView().environmentObject(monitor).id(language)
+            MenuView().environmentObject(monitor).environmentObject(phone).id(language)
         } label: {
-            Image(nsImage: owlImage(monitor.mood))
+            Image(nsImage: owlImage(monitor.mood, lift: wings.lift))
         }
     }
 }
@@ -151,36 +213,160 @@ private struct PanelCommand: View {
     }
 }
 
-struct OptionCommands: View {
-    @ObservedObject var monitor: Monitor
+struct SettingsWindow: View {
+    let monitor: Monitor
+    let phone: Phone
+    @State private var panel: Monitor.Panel?
+
+    static func show(_ monitor: Monitor, _ phone: Phone) {
+        let window = BuboPanel.settings
+        if window.isVisible {
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            window.show(SettingsWindow(monitor: monitor, phone: phone))
+        }
+    }
+
+    var body: some View {
+        SettingsPage(open: { destination in
+            switch destination {
+            case .alerts: BuboPanel.alerts.show(AlertCenter(monitor: monitor))
+            case .link: panel = .link
+            case .keys: panel = .keys
+            case .phone: panel = .phone
+            }
+        }, close: { BuboPanel.settings.close() })
+        .sheet(item: $panel) { item in
+            switch item {
+            case .link: LinkView(link: monitor.link).environmentObject(monitor)
+            case .keys: KeysView().environmentObject(monitor)
+            case .phone: PhoneView().environmentObject(phone)
+            case .diagnostic: ReportView(lines: monitor.report)
+            }
+        }
+    }
+}
+
+struct SettingsPage: View {
+    enum Destination { case alerts, keys, link, phone }
+    let open: (Destination) -> Void
+    let close: () -> Void
     @AppStorage("idioma") private var language = L.code
     @AppStorage("liquidGlass") private var glass = false
     @AppStorage("welcomeOwl") private var welcome = true
+    @AppStorage("wingBeats") private var wings = true
     @AppStorage("keepOwlAwake") private var awake = false
     @AppStorage("hideDock") private var hideDock = true
     @State private var atLogin = SMAppService.mainApp.status == .enabled
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    private var dark: Bool { scheme == .dark }
 
     var body: some View {
-        Menu(L.t("Idioma")) { LanguageChoices(language: $language) }
-        Toggle("Liquid Glass", isOn: $glass)
-        Menu(L.t("Personalidad del búho")) {
-            Toggle(L.t("Animación de bienvenida"), isOn: $welcome)
-            Toggle(L.t("Cerrar los ojos") + " · 22:00–07:00", isOn: Binding(get: { !awake }, set: { awake = !$0 }))
+        VStack(alignment: .leading, spacing: 15) {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().fill(LinearGradient(colors: [.indigo, .black], startPoint: .top, endPoint: .bottom))
+                    Image(nsImage: owlImage(awake ? .awake : OwlMood.at(Date(), alert: false), size: 32))
+                }.frame(width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Búho").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                    Text(L.t("Opciones")).font(.system(size: 23, weight: .bold, design: .rounded))
+                }
+                Spacer()
+                Button(L.t("Cerrar"), action: close).keyboardShortcut(.cancelAction)
+            }
+            group("General") {
+                HStack {
+                    caption("globe", .blue, "Idioma")
+                    Spacer()
+                    Menu {
+                        LanguageChoices(language: $language)
+                    } label: {
+                        Text((L.flags[language] ?? "") + "  " + L.languageName(language))
+                    }.fixedSize()
+                }
+                line
+                setting("square.on.square", .cyan, "Liquid Glass", $glass)
+                line
+                setting("dock.rectangle", .indigo, "Ocultar del Dock", Binding(get: { hideDock }, set: { hidden in
+                    AppDelegate.applyDockPreference(hidden)
+                    hideDock = NSApp.activationPolicy() == .accessory
+                }))
+                line
+                setting("power", .green, "Abrir al iniciar sesión", Binding(get: { atLogin }, set: { wanted in
+                    try? wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                    atLogin = SMAppService.mainApp.status == .enabled
+                }))
+            }
+            group("Personalidad del búho") {
+                setting("sparkles", .orange, "Animación de bienvenida", $welcome).disabled(reduced)
+                line
+                setting("bird.fill", .teal, "Aleteo al actualizar", $wings).disabled(reduced)
+                line
+                setting("moon.stars.fill", .purple, "Cerrar los ojos", Binding(get: { !awake }, set: { awake = !$0 }), note: "22:00 – 07:00")
+            }
+            group("Conexiones y alertas") {
+                HStack(spacing: 8) {
+                    shortcut(.alerts, "bell.fill", .orange, "Centro de alertas")
+                    shortcut(.keys, "key.fill", .yellow, "Claves de Tuya")
+                }
+                line
+                HStack(spacing: 8) {
+                    shortcut(.link, "point.3.connected.trianglepath.dotted", .blue, "Búho Link")
+                    shortcut(.phone, "iphone", .mint, "iPhone")
+                }
+            }
         }
-        Divider()
-        Button(L.t("Centro de alertas")) { BuboPanel.alerts.show(AlertCenter(monitor: monitor)) }
-        PanelCommand(monitor: monitor, panel: .keys, title: L.t("Claves de Tuya"))
-        PanelCommand(monitor: monitor, panel: .link, title: "Búho Link")
-        PanelCommand(monitor: monitor, panel: .phone, title: "iPhone")
-        Divider()
-        Toggle(L.t("Ocultar del Dock"), isOn: Binding(get: { hideDock }, set: { hidden in
-            AppDelegate.applyDockPreference(hidden)
-            hideDock = NSApp.activationPolicy() == .accessory
-        }))
-        Toggle(L.t("Abrir al iniciar sesión"), isOn: Binding(get: { atLogin }, set: { wanted in
-            try? wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-            atLogin = SMAppService.mainApp.status == .enabled
-        }))
+        .toggleStyle(.switch).controlSize(.small).tint(.blue)
+        .padding(.horizontal, 24).padding(.bottom, 24).padding(.top, 32)
+        .frame(width: 530)
+        .background {
+            LinearGradient(colors: dark ? [Color(red: 0.045, green: 0.11, blue: 0.21), Color(red: 0.085, green: 0.09, blue: 0.15)] : [Color(red: 0.93, green: 0.96, blue: 1), Color(red: 0.96, green: 0.95, blue: 1)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            PanelSky()
+        }
+        .id(language)
+    }
+
+    private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.t(title)).font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary).padding(.leading, 6)
+            VStack(spacing: 0) { content() }
+                .padding(.horizontal, 14).padding(.vertical, 4)
+                .background(.white.opacity(dark ? 0.065 : 0.85), in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(.primary.opacity(0.08)))
+        }
+    }
+
+    private var line: some View { Divider().opacity(0.55) }
+
+    private func caption(_ symbol: String, _ tint: Color, _ title: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(dark ? tint : Color(nsColor: .labelColor))
+                .frame(width: 26, height: 26).background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 7))
+            Text(L.t(title)).font(.system(size: 13, weight: .medium)).lineLimit(2)
+        }.frame(minHeight: 40)
+    }
+
+    private func setting(_ symbol: String, _ tint: Color, _ title: String, _ value: Binding<Bool>, note: String = "") -> some View {
+        HStack {
+            caption(symbol, tint, title)
+            Spacer()
+            if !note.isEmpty { Text(note).font(.callout.monospacedDigit()).foregroundStyle(.secondary) }
+            Toggle(L.t(title), isOn: value).labelsHidden()
+        }
+    }
+
+    private func shortcut(_ destination: Destination, _ symbol: String, _ tint: Color, _ title: String) -> some View {
+        Button { open(destination) } label: {
+            HStack {
+                caption(symbol, tint, title)
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+            }.padding(.trailing, 6).contentShape(Rectangle())
+        }.buttonStyle(.plain)
     }
 }
 

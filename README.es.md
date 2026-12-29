@@ -6,7 +6,7 @@
 <p align="center">Consulta la temperatura de cada habitación, comprueba si quedó una ventana abierta y revisa tus sensores SmartLife desde el Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descargar Búho para Mac</a></strong><br>
-  <sub>v21 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,17 @@
 | [![Puertas, movimiento y agua](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Una semana en el salón](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Capturas de la app en español con datos de ejemplo. Pulsa una imagen para ampliarla.</sub></p>
+
+## [Novedades de Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+
+**Dos aleteos al recibir datos** · El búho de la barra superior mueve las alas dos veces cuando llega una lectura nueva de Tuya o Búho Link. Se queda quieto durante la espera, si falla la consulta o si muestra datos guardados. De noche mantiene los ojos cerrados salvo que haya una alerta.
+
+**Una ventana para todas las opciones** · Pulsa el engranaje a la izquierda de Búho Link. Es más pequeño y conserva la misma zona de clic. La ventana reúne los ajustes generales, la personalidad del búho, las conexiones y las alertas. Puedes desactivar **Aleteo al actualizar** en **Personalidad del búho**. También se respeta «Reducir movimiento» de macOS.
+
+<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Vista previa de Opciones en español"></a></p>
+
+<details>
+<summary>Versiones anteriores</summary>
 
 **v21** &nbsp; Abre Opciones desde el panel pulsando el engranaje a la izquierda de Búho Link.
 
@@ -32,6 +43,8 @@
 **v16** &nbsp; Elige el idioma por su bandera y nombre desde el panel o la barra de menús.
 
 **v15** &nbsp; Configura el centro de alertas y elige qué Mac consulta Tuya. Liquid Glass es opcional y viene desactivado. [Liquid Glass](Screenshots/glass.png) · [PDF (ES)](https://github.com/kaoskinkae/buho/releases/download/v15/Buho-Link-3-Mac.pdf)
+
+</details>
 
 Consulta la cuenta atrás de temperatura y humedad, abre el panel con la última lectura guardada y busca actualizaciones desde el menú del búho.
 

@@ -169,19 +169,17 @@ struct ContentView: View {
                 }
             }
             Spacer()
-            Menu {
-                OptionCommands(monitor: monitor)
+            Button {
+                SettingsWindow.show(monitor, phone)
             } label: {
                 Image(systemName: "gearshape")
                     .resizable().scaledToFit()
-                    .frame(width: 24, height: 24)
+                    .frame(width: 20, height: 20)
                     .frame(width: 44, height: 40)
-                    .background(.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+                    .background(.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 10))
                     .contentShape(Rectangle())
             }
-            .menuStyle(.button)
             .buttonStyle(.plain)
-            .menuIndicator(.hidden)
             .help(L.t("Opciones"))
             .accessibilityLabel(L.t("Opciones"))
             .padding(.trailing, 8)

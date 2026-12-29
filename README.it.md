@@ -6,7 +6,7 @@
 <p align="center">Confronta le temperature delle stanze e controlla dal Mac se una finestra è rimasta aperta con i sensori SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Scarica Búho per Mac</a></strong><br>
-  <sub>v21 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,17 @@
 | [![Porte, movimento e acqua](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Una settimana in soggiorno](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Schermate in spagnolo con dati di esempio. Seleziona un’immagine per ingrandirla.</sub></p>
+
+## [Novità di Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+
+**Due battiti d’ali** · Il gufo batte le ali due volte quando arriva una nuova lettura da Tuya o Búho Link. Rimane fermo durante l’attesa, in caso di errore o con dati salvati.
+
+**Una finestra per le opzioni** · L’ingranaggio a sinistra di Búho Link è più piccolo e conserva la stessa area cliccabile. Riunisce impostazioni generali, personalità, connessioni e avvisi. Puoi disattivare il battito d’ali in **Personalità del gufo**. Búho rispetta anche «Riduci movimento».
+
+<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Anteprima delle opzioni in spagnolo"></a></p>
+
+<details>
+<summary>Versioni precedenti</summary>
 
 **v21** &nbsp; Apri le opzioni dal pannello facendo clic sull’ingranaggio a sinistra di Búho Link.
 
@@ -32,6 +43,8 @@
 **v16** &nbsp; Scegli la lingua per bandiera e nome dal pannello o dalla barra dei menu.
 
 **v15** &nbsp; Configura gli avvisi e scegli il Mac preferito per le richieste a Tuya. Liquid Glass è disattivato per impostazione predefinita. [Liquid Glass](Screenshots/glass.png) · [PDF (ES)](https://github.com/kaoskinkae/buho/releases/download/v15/Buho-Link-3-Mac.pdf)
+
+</details>
 
 Controlla il conto alla rovescia per temperatura e umidità, visualizza le ultime letture salvate all’avvio e cerca gli aggiornamenti dal menu del gufo.
 

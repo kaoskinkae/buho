@@ -79,6 +79,7 @@ final class Monitor: ObservableObject {
         return value == .asleep && UserDefaults.standard.bool(forKey: "keepOwlAwake") ? .awake : value
     }
     let launched = Date()
+    var onNewReading: (() -> Void)?
     lazy var link = BuhoLink(history: history, preferred: UserDefaults.standard.bool(forKey: "preferredMac"))
     @Published private(set) var alerts = AlertEngine()
     @Published private(set) var rules = AlertSettings.load()
@@ -167,6 +168,7 @@ final class Monitor: ObservableObject {
         link.onRoleChange = { [weak self] in self?.start() }
         link.onSnapshot = { [weak self] snapshot in
             guard let self else { return }
+            let isNew = snapshot.updated > (self.updated ?? .distantPast)
             self.rooms = snapshot.rooms
             self.sensors = snapshot.sensors
             self.updated = snapshot.updated
@@ -175,6 +177,9 @@ final class Monitor: ObservableObject {
             self.cache?.save(snapshot)
             self.error = nil
             self.evaluateAlerts()
+            if isNew && (!snapshot.rooms.isEmpty || !snapshot.sensors.isEmpty) {
+                self.onNewReading?()
+            }
         }
         Task { [weak self] in
             while let delay = Calendar.current.dateInterval(of: .minute, for: Date())?.end.timeIntervalSinceNow {
@@ -259,6 +264,7 @@ final class Monitor: ObservableObject {
                         cached = false
                         nextPoll = Date().addingTimeInterval(Double(seconds))
                         broadcast()
+                        if !rooms.isEmpty || !sensors.isEmpty { onNewReading?() }
                         link.healthy = true
                     } catch {
                         if !Task.isCancelled {
