@@ -1,0 +1,162 @@
+import Foundation
+
+enum AlertRule: String, CaseIterable, Codable, Identifiable {
+    case heat, humidity, drop, door, offline, battery, water, activity
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .heat: return L.t("Temperatura alta")
+        case .humidity: return L.t("Humedad alta")
+        case .drop: return L.t("Descenso en una hora")
+        case .door: return L.t("Puerta o ventana abierta")
+        case .offline: return L.t("Sensor sin conexión")
+        case .battery: return L.t("Batería baja")
+        case .water: return L.t("Agua detectada")
+        case .activity: return L.t("Movimiento, vibración y cajones")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .heat: return "thermometer.sun"
+        case .humidity: return "humidity"
+        case .drop: return "thermometer.low"
+        case .door: return "door.left.hand.open"
+        case .offline: return "wifi.slash"
+        case .battery: return "battery.25percent"
+        case .water: return "drop.triangle"
+        case .activity: return "figure.walk"
+        }
+    }
+
+    var range: ClosedRange<Int>? {
+        switch self {
+        case .heat: return -10...55
+        case .humidity: return 10...100
+        case .drop: return 1...20
+        case .door: return 0...120
+        case .offline: return 1...180
+        case .battery: return 1...50
+        default: return nil
+        }
+    }
+
+    var standard: Int {
+        switch self {
+        case .heat: return 28
+        case .humidity: return 75
+        case .drop: return 3
+        case .offline: return 30
+        case .battery: return 20
+        default: return 0
+        }
+    }
+
+    func label(_ value: Int) -> String {
+        switch self {
+        case .heat: return "≥ \(value) °C"
+        case .humidity: return "≥ \(value) %"
+        case .drop: return "↓ \(value) °C"
+        case .door, .offline: return value == 0 ? L.t("Al abrir") : "\(value) min"
+        case .battery: return "≤ \(value) %"
+        default: return ""
+        }
+    }
+}
+
+struct AlertSettings: Codable, Equatable {
+    var enabled: Set<AlertRule> = [.water, .activity, .battery, .door]
+    var limits: [AlertRule: Int] = [:]
+    var leaderOnly = true
+    var sound = true
+
+    func limit(_ rule: AlertRule) -> Int { limits[rule] ?? rule.standard }
+
+    func low(_ battery: Int?) -> Bool {
+        enabled.contains(.battery) && battery.map { $0 <= limit(.battery) } == true
+    }
+
+    static func load() -> Self {
+        guard let data = UserDefaults.standard.data(forKey: "alertSettings"),
+              let settings = try? JSONDecoder().decode(Self.self, from: data) else { return Self() }
+        return settings
+    }
+}
+
+struct AlertItem: Identifiable {
+    let rule: AlertRule
+    let device: String
+    let name: String
+    let detail: String
+    let since: Date
+    var id: String { rule.rawValue + "/" + device }
+    var message: String { [name, rule.title, detail].filter { !$0.isEmpty }.joined(separator: " · ") }
+}
+
+struct AlertEngine {
+    private var started: [String: Date] = [:]
+    private var previous: Date?
+    private(set) var current: [AlertItem] = []
+    private(set) var recent: [AlertItem] = []
+    private var announced = Set<String>()
+
+    mutating func evaluate(rooms: [Room], sensors: [Sensor], at date: Date, interval: TimeInterval,
+                           settings: AlertSettings, history: History, mayNotify: Bool) -> [AlertItem] {
+        // Count only consecutive observations, never time spent asleep or without readings.
+        if let prior = previous, date < prior || date.timeIntervalSince(prior) > max(90, interval * 2 + 30) {
+            started.removeAll()
+        }
+        previous = date
+        var live: [AlertItem] = []
+        var seen = Set<String>()
+        func check(_ rule: AlertRule, _ id: String, _ name: String, _ detail: String, delay: Int = 0) {
+            guard settings.enabled.contains(rule) else { return }
+            let key = rule.rawValue + "/" + id
+            guard seen.insert(key).inserted else { return }
+            let start = started[key] ?? date
+            started[key] = start
+            let minutes = Int(date.timeIntervalSince(start) / 60)
+            guard minutes >= delay else { return }
+            live.append(AlertItem(rule: rule, device: id, name: name,
+                                  detail: delay > 0 ? "\(minutes) min" : detail, since: start))
+        }
+        func device(_ id: String, _ name: String, _ online: Bool, _ battery: Int?) {
+            if !online { check(.offline, id, name, "", delay: settings.limit(.offline)) }
+            if let battery, settings.low(battery) { check(.battery, id, name, "\(battery) %") }
+        }
+        for r in rooms {
+            device(r.id, r.name, r.online, r.battery)
+            guard r.online else { continue }
+            if r.temperature >= Double(settings.limit(.heat)) {
+                check(.heat, r.id, r.name, String(format: "%.1f °C", locale: L.locale, r.temperature))
+            }
+            if let humidity = r.humidity, humidity >= Double(settings.limit(.humidity)) {
+                check(.humidity, r.id, r.name, "\(Int(humidity.rounded())) %")
+            }
+            if settings.enabled.contains(.drop),
+               let old = history.temperatureHourAgo(r.id, at: date),
+               old - r.temperature >= Double(settings.limit(.drop)) {
+                check(.drop, r.id, r.name, String(format: "−%.1f °C", locale: L.locale, old - r.temperature))
+            }
+        }
+        for s in sensors {
+            device(s.id, s.name, s.online, s.battery)
+            guard s.online, s.active == true else { continue }
+            switch s.kind {
+            case .water: check(.water, s.id, s.name, "")
+            case .door, .window: check(.door, s.id, s.name, "", delay: settings.limit(.door))
+            default: check(.activity, s.id, s.name, s.stateText)
+            }
+        }
+        started = started.filter { seen.contains($0.key) }
+        let existing = Set(current.map(\.id))
+        recent.insert(contentsOf: live.filter { !existing.contains($0.id) }, at: 0)
+        recent = Array(recent.prefix(50))
+        current = live
+        announced.formIntersection(live.map(\.id))
+        guard mayNotify else { return [] }
+        var fresh: [AlertItem] = []
+        for item in live where announced.insert(item.id).inserted { fresh.append(item) }
+        return fresh
+    }
+}

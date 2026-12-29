@@ -67,7 +67,32 @@ final class Monitor: ObservableObject {
     @Published var updateError: String?
 
     let history = History()
-    lazy var link = BuhoLink(history: history)
+    lazy var link = BuhoLink(history: history, preferred: UserDefaults.standard.bool(forKey: "preferredMac"))
+    @Published private(set) var alerts = AlertEngine()
+    @Published private(set) var rules = AlertSettings.load()
+
+    func saveRules(_ value: AlertSettings) {
+        rules = value
+        UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: "alertSettings")
+        evaluateAlerts()
+    }
+
+    private func evaluateAlerts() {
+        for i in rooms.indices { rooms[i].low = rules.low(rooms[i].battery) }
+        for i in sensors.indices { sensors[i].low = rules.low(sensors[i].battery) }
+        guard !cached, error == nil, let updated else { return }
+        let interval = nextPoll?.timeIntervalSince(updated) ?? 150
+        guard Date().timeIntervalSince(updated) <= max(90, interval * 2 + 30) else { return }
+        let fresh = alerts.evaluate(rooms: rooms, sensors: sensors, at: updated, interval: interval,
+                                    settings: rules, history: history, mayNotify: !rules.leaderOnly || link.direct)
+        for item in fresh {
+            let content = UNMutableNotificationContent()
+            content.title = "Búho · " + item.name
+            content.body = [item.rule.title, item.detail].filter { !$0.isEmpty }.joined(separator: " · ")
+            if rules.sound { content.sound = .default }
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: item.id, content: content, trigger: nil))
+        }
+    }
     private var configuredProject: String?
     private var discovering = false
     private var client: Tuya?
@@ -120,7 +145,7 @@ final class Monitor: ObservableObject {
     var hasKeys: Bool { Storage.keys != nil }
 
     var hasAlert: Bool {
-        error != nil || rooms.contains { $0.low } || sensors.contains { $0.low || ($0.kind == .water && $0.active == true) }
+        error != nil || !alerts.current.isEmpty
     }
 
     init() {
@@ -135,13 +160,7 @@ final class Monitor: ObservableObject {
             self.nextPoll = snapshot.nextPoll
             self.cache?.save(snapshot)
             self.error = nil
-            for sensor in snapshot.sensors {
-                self.notify("on" + sensor.id, sensor.active == true, sensor.name + ": " + sensor.stateText)
-                self.notify("bat" + sensor.id, sensor.low, L.t("Batería baja") + ": " + sensor.name)
-            }
-            for room in snapshot.rooms {
-                self.notify("bat" + room.id, room.low, L.t("Batería baja") + ": " + room.name)
-            }
+            self.evaluateAlerts()
         }
         configureLink(UserDefaults.standard.bool(forKey: "buhoLink"))
         Task {
@@ -165,6 +184,7 @@ final class Monitor: ObservableObject {
             scales.removeAll()
             lastLog.removeAll()
             notified.removeAll()
+            alerts = AlertEngine()
             configuredProject = project
             cache = project.map { ReadingCache(project: $0, folder: Storage.folder) }
             cached = false
@@ -173,6 +193,7 @@ final class Monitor: ObservableObject {
                 sensors = saved.sensors
                 updated = saved.updated
                 cached = true
+                evaluateAlerts()
             }
         }
         error = nil
@@ -409,9 +430,7 @@ final class Monitor: ObservableObject {
                     today: history.activations(id, since: midnight).count,
                     battery: battery, low: low, online: online))
                 try Task.checkCancellation()
-                notify("on" + id, active == true, "\(name): " + (kind == .water ? L.t("Agua detectada") : newSensors.last!.stateText))
             }
-            notify("bat" + id, low, L.t("Batería baja") + ": " + name)
         }
 
         try Task.checkCancellation()
@@ -449,7 +468,6 @@ final class Monitor: ObservableObject {
             var sensor = sensors[index]
             if sensor.kind == .vibration {
                 sensor.active = history.lastActive(id).map { now - $0 < 900_000 } ?? false
-                notify("on" + id, sensor.active == true, sensor.name + ": " + sensor.stateText)
             } else if let value = sensor.active, history.lastState(id) != value {
                 history.event(id, now, value)
             }
@@ -461,6 +479,7 @@ final class Monitor: ObservableObject {
 
     private func broadcast() {
         guard link.direct, let updated else { return }
+        evaluateAlerts()
         let snap = LinkSnapshot(rooms: rooms, sensors: sensors, updated: updated,
                                 nextPoll: nextPoll, revision: Date())
         link.local = snap

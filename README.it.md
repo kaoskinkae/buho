@@ -6,7 +6,7 @@
 <p align="center">Confronta le temperature delle stanze e controlla dal Mac se una finestra è rimasta aperta con i sensori SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Scarica Búho per Mac</a></strong><br>
-  <sub>v14 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v15 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,7 +19,9 @@
 
 <p align="center"><sub>Schermate in spagnolo con dati di esempio. Seleziona un’immagine per ingrandirla.</sub></p>
 
-**v14** &nbsp; Controlla il conto alla rovescia per temperatura e umidità, visualizza le ultime letture salvate all’avvio e cerca gli aggiornamenti dal menu del gufo.
+**v15** &nbsp; Configura gli avvisi e scegli il Mac preferito per le richieste a Tuya. Liquid Glass è disattivato per impostazione predefinita. [Liquid Glass](Screenshots/glass.png) · [PDF (ES)](https://github.com/kaoskinkae/buho/releases/download/v15/Buho-Link-3-Mac.pdf)
+
+Controlla il conto alla rovescia per temperatura e umidità, visualizza le ultime letture salvate all’avvio e cerca gli aggiornamenti dal menu del gufo.
 
 **Búho Link** &nbsp; Attiva Búho Link su ogni Mac con le stesse chiavi Tuya per condividere letture e cronologia in rete locale.
 

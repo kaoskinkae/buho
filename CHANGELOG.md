@@ -1,5 +1,11 @@
 # Changelog
 
+## v15 · Alert center and preferred Mac
+- Configure temperature, humidity, hourly temperature drop, open doors, offline sensors, battery, water and activity alerts. Review active alerts and the last 50 alerts of the current session.
+- Notifications default to the Mac polling Tuya. Alert settings are local to each Mac.
+- Select a preferred Mac in Búho Link. Update all linked Macs to v15 for priority and automatic handover.
+- Optional Liquid Glass on macOS Tahoe, with a translucent fallback on older systems. Classic appearance remains the default.
+
 ## v14 · Countdown and faster startup
 - Show the last saved readings with a timestamp while fresh data loads. Import history in the background.
 - Count down to the next temperature and humidity check on Mac and the web panel.

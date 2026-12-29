@@ -183,3 +183,12 @@ extension History {
         return committed
     }
 }
+
+extension History {
+    /// Compare against a nearby sample, not the dashboard's wider trend fallback.
+    func temperatureHourAgo(_ id: String, at date: Date) -> Double? {
+        let target = Int64(date.timeIntervalSince1970 * 1000) - 3_600_000
+        return run("select v from lect where id=? and campo='t' and ts between ? and ? order by abs(ts-?) limit 1",
+                   [id, target - 300_000, target + 300_000, target]).first?.first ?? nil
+    }
+}

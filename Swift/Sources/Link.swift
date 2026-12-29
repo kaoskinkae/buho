@@ -15,6 +15,7 @@ private struct LinkMessage: Codable {
     let id: String
     let name: String
     let healthy: Bool
+    let preferred: Bool?
     let snapshot: LinkSnapshot?
     let request: LinkCursor?
     let batch: LinkBatch?
@@ -29,11 +30,25 @@ final class BuhoLink: ObservableObject {
     @Published private(set) var enabled = false
     @Published private(set) var syncing = false
     let id: String
+    @Published private(set) var preferred: Bool
+    @Published private(set) var legacyPeer = false
+    private var retryPreferredAt: Date?
+    func preferThisMac(_ value: Bool) {
+        preferred = value
+        UserDefaults.standard.set(value, forKey: "preferredMac")
+        elect()
+        for channel in channels.values where channel.ready { send(channel) }
+    }
     var direct: Bool { leader == id }
     var onRoleChange: (() -> Void)?
     var onSnapshot: ((LinkSnapshot) -> Void)?
     var local: LinkSnapshot?
-    var healthy = true { didSet { elect() } }
+    var healthy = true {
+        didSet {
+            retryPreferredAt = healthy ? nil : Date().addingTimeInterval(300)
+            elect()
+        }
+    }
     private let history: History
     private var browser: NWBrowser?
     private var listener: NWListener?
@@ -56,7 +71,8 @@ final class BuhoLink: ObservableObject {
         init(_ wire: NWConnection, target: String?) { self.wire = wire; self.target = target }
     }
 
-    init(history: History) {
+    init(history: History, preferred: Bool = false) {
+        self.preferred = preferred
         self.history = history
         id = history.linkIdentity()
         leader = id
@@ -145,6 +161,9 @@ final class BuhoLink: ObservableObject {
 
     private func tick() {
         guard let parameters else { return }
+        if preferred && !direct, let retryPreferredAt, Date() >= retryPreferredAt {
+            healthy = true
+        }
         for ch in Array(channels.values) {
             if Date().timeIntervalSince(ch.seen) > 15 { drop(ch) }
             else if ch.ready && Date().timeIntervalSince(ch.sent) >= 4 { send(ch) }
@@ -182,8 +201,9 @@ final class BuhoLink: ObservableObject {
         elect()
     }
 
-    static func choose(_ candidates: [String: Bool]) -> String? {
-        candidates.filter { $0.value }.keys.min() ?? candidates.keys.min()
+    static func choose(_ candidates: [String: Bool], preferred: Set<String> = []) -> String? {
+        let available = candidates.filter { $0.value }.keys
+        return available.filter { preferred.contains($0) }.min() ?? available.min() ?? candidates.keys.min()
     }
 
     private func elect() {
@@ -194,7 +214,12 @@ final class BuhoLink: ObservableObject {
         if peers != names { peers = names }
         let busy = messages.contains { $0.batch?.more == true }
         if busy != syncing { syncing = busy }
-        let winner = Self.choose(candidates) ?? id
+        // Old peers only use the identifier. Keep their ordering during a rolling upgrade.
+        let legacy = messages.contains { $0.preferred == nil }
+        if legacyPeer != legacy { legacyPeer = legacy }
+        var favorites = Set(messages.filter { $0.preferred == true }.map(\.id))
+        if preferred { favorites.insert(id) }
+        let winner = Self.choose(candidates, preferred: legacy ? [] : favorites) ?? id
         if winner != leader {
             leader = winner
             lastSource = nil
@@ -218,7 +243,7 @@ final class BuhoLink: ObservableObject {
             let page = history.page(after: request, devices: ids)
             if page.cursor != request { batch = page }
         }
-        let message = LinkMessage(id: id, name: Host.current().localizedName ?? "Mac", healthy: healthy,
+        let message = LinkMessage(id: id, name: Host.current().localizedName ?? "Mac", healthy: healthy, preferred: preferred,
             snapshot: direct && healthy ? local : nil, request: peer.map { history.checkpoint($0.id) }, batch: batch)
         guard let body = try? JSONEncoder().encode(message), body.count <= 2_000_000 else { drop(ch); return }
         var packet = withUnsafeBytes(of: UInt32(body.count).bigEndian) { Data($0) }

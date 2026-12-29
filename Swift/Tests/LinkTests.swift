@@ -11,6 +11,7 @@ struct LinkTests {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             return History(folder: folder)
         }
+        try checkAlerts(try db("alerts"))
         let a = try db("a"), b = try db("b")
         let first = BuhoLink(history: a), second = BuhoLink(history: b)
         precondition(first.id == a.linkIdentity())
@@ -98,8 +99,9 @@ struct LinkTests {
         primary.configure(nil)
         other.configure(nil)
         print("Bonjour + TLS + failover OK")
-        let third = BuhoLink(history:try db("third"))
-        let trio = [first, second, third].sorted { $0.id < $1.id }
+        let group = try [db("one"), db("two"), db("three")].sorted { $0.linkIdentity() < $1.linkIdentity() }
+        let trio = group.enumerated().map { BuhoLink(history: $0.element, preferred: $0.offset == 2) }
+
         var deliveries = Set<String>()
         for item in trio {
             let id = item.id
@@ -109,18 +111,21 @@ struct LinkTests {
         }
         for _ in 0..<25 {
             try await Task.sleep(for:.seconds(1))
-            if trio.allSatisfy({ $0.peers.count == 2 && $0.leader == trio[0].id }) &&
-               deliveries.contains(trio[1].id) && deliveries.contains(trio[2].id) { break }
+            if trio.allSatisfy({ $0.peers.count == 2 && $0.leader == trio[2].id }) &&
+               deliveries.contains(trio[1].id) && deliveries.contains(trio[0].id) { break }
         }
-        guard trio.allSatisfy({ $0.peers.count == 2 && $0.leader == trio[0].id }),
-              deliveries.contains(trio[1].id), deliveries.contains(trio[2].id) else { exit(7) }
-        trio[0].configure(nil)
-        try await Task.sleep(for:.seconds(4))
-        guard trio[1].direct && trio[2].leader == trio[1].id else { exit(8) }
-        trio[1].configure(nil)
-        try await Task.sleep(for:.seconds(4))
-        guard trio[2].direct else { exit(9) }
+        guard trio.allSatisfy({ $0.peers.count == 2 && $0.leader == trio[2].id }),
+              deliveries.contains(trio[1].id), deliveries.contains(trio[0].id) else { exit(7) }
         trio[2].configure(nil)
+        try await Task.sleep(for:.seconds(4))
+        guard trio[0].direct && trio[1].leader == trio[0].id else { exit(8) }
+        trio[2].configure(keys)
+        for _ in 0..<20 {
+            try await Task.sleep(for:.seconds(1))
+            if trio.allSatisfy({ $0.leader == trio[2].id }) { break }
+        }
+        guard trio.allSatisfy({ $0.leader == trio[2].id }) else { exit(9) }
+        for item in trio { item.configure(nil) }
         print("Three Macs + clock + two handovers OK")
     }
 }
@@ -147,4 +152,43 @@ private func checkReleases() throws {
         } catch is URLError {}
     }
     print("Release checks OK")
+}
+
+@MainActor
+private func checkAlerts(_ history: History) throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    history.reading("r", Int64(now.timeIntervalSince1970 - 3600) * 1000, "t", 32)
+    let room = Room(id:"r", name:"Room", temperature:29, humidity:75, temperatureTrend:0,
+                    humidityTrend:0, battery:20, low:false, online:true)
+    var door = Sensor(id:"d", name:"Door", kind:.door, active:true, today:0, battery:nil, low:false, online:true)
+    var config = AlertSettings()
+    config.enabled = Set(AlertRule.allCases)
+    config.limits[.door] = 5
+    config.limits[.offline] = 5
+    var engine = AlertEngine()
+    func events(_ seconds: Double, notify: Bool = true) -> Set<AlertRule> {
+        Set(engine.evaluate(rooms:[room], sensors:[door], at:now.addingTimeInterval(seconds),
+                            interval:150, settings:config, history:history, mayNotify:notify).map(\.rule))
+    }
+    precondition(events(0,notify:false).isEmpty)
+    precondition(events(0) == [.heat,.humidity,.drop,.battery])
+    precondition(events(150).isEmpty)
+    precondition(events(300) == [.door])
+    precondition(events(300).isEmpty)
+    door.active = false
+    precondition(events(450).isEmpty)
+    door.active = true
+    precondition(events(600).isEmpty)
+    precondition(events(1500).isEmpty)
+    door.online = false
+    precondition(events(1650).isEmpty)
+    precondition(events(1950) == [.offline])
+    door.online = true
+    door.kind = .water
+    precondition(events(2100) == [.water])
+    config.enabled = []
+    precondition(events(2250).isEmpty && engine.current.isEmpty)
+    precondition(BuhoLink.choose(["a":true, "z":true], preferred:["z"]) == "z")
+    precondition(BuhoLink.choose(["a":true, "z":false], preferred:["z"]) == "a")
+    print("Alert thresholds + duration + recovery + preference OK")
 }

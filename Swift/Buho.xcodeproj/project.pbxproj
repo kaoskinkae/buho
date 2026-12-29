@@ -189,6 +189,7 @@
 				<string>B00000000000000000000007</string>
 				<string>C00000000000000000000001</string>
 				<string>C00000000000000000000003</string>
+				<string>E00000000000000000000007</string>
 				<string>D00000000000000000000007</string>
 				<string>D00000000000000000000005</string>
 				<string>D00000000000000000000003</string>
@@ -257,6 +258,7 @@
 				<string>B0000000000000000000000E</string>
 				<string>C00000000000000000000002</string>
 				<string>C00000000000000000000004</string>
+				<string>E00000000000000000000008</string>
 				<string>D00000000000000000000008</string>
 				<string>D00000000000000000000006</string>
 				<string>D00000000000000000000004</string>
@@ -489,6 +491,24 @@
 		<dict>
 			<key>fileRef</key>
 			<string>C00000000000000000000003</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>E00000000000000000000007</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>Alerts.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>E00000000000000000000008</key>
+		<dict>
+			<key>fileRef</key>
+			<string>E00000000000000000000007</string>
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>

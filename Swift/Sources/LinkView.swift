@@ -46,6 +46,14 @@ struct LinkView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if link.enabled {
                 VStack(spacing: 10) {
+                    Toggle(L.t("Preferir este Mac para consultar Tuya"), isOn:
+                        Binding(get: { link.preferred }, set: link.preferThisMac))
+                        .toggleStyle(.switch).controlSize(.small)
+                    if link.legacyPeer {
+                        Text(L.t("Actualiza todos los Mac a v15 para usar la preferencia."))
+                            .foregroundStyle(.orange).font(.caption)
+                    }
+                    Divider()
                     device(L.t("Este Mac"), link.id)
                     ForEach(link.peers.keys.sorted(), id: \.self) { id in
                         device(link.peers[id] ?? "Mac", id)
@@ -55,7 +63,7 @@ struct LinkView: View {
                     }
                     if link.syncing { ProgressView(L.t("Sincronizando…")).controlSize(.small) }
                 }
-                .padding().background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+                .padding().modifier(PanelSurface())
                 if let failure = link.failure { Text(failure).foregroundStyle(.orange) }
             }
             Divider()
@@ -82,7 +90,7 @@ struct LinkView: View {
                 Button(L.t("Cerrar")) { dismiss() }.disabled(busy)
             }
         }
-        .padding(22).frame(width: 450)
+        .padding(22).frame(width: 450).background(PanelSky())
         .onChange(of: exporting) { _, _ in password = ""; confirmation = ""; message = "" }
     }
 

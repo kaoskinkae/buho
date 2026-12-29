@@ -73,8 +73,8 @@ struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: 3) { content }
             .frame(maxWidth: .infinity, minHeight: 86, alignment: .topLeading)
             .padding(10)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(alert ? Color.red : Color.secondary.opacity(0.2)))
+            .modifier(PanelSurface())
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(alert ? Color.red : Color.secondary.opacity(0.15)))
             .contentShape(Rectangle())
     }
 }
@@ -123,6 +123,14 @@ struct ContentView: View {
             HStack {
                 LinkButton(link: monitor.link) { showLink = true }
                 Spacer()
+                Button {
+                    BuboPanel.alerts.show(AlertCenter(monitor: monitor))
+                } label: {
+                    Label(L.t("Alertas") + " · " + String(monitor.alerts.current.count),
+                          systemImage: monitor.alerts.current.isEmpty ? "bell" : "bell.badge.fill")
+                }
+                .tint(monitor.alerts.current.isEmpty ? Color.accentColor : .orange)
+                Spacer()
                 Toggle(L.t("Abrir al iniciar sesión"), isOn: Binding(
                     get: { atLogin },
                     set: { wanted in
@@ -134,6 +142,7 @@ struct ContentView: View {
         }
         .padding(12)
         .frame(width: 680)
+        .background(PanelSky())
         .fixedSize(horizontal: false, vertical: true)
         .id(language)
         .sheet(isPresented: $showLink) { LinkView(link: monitor.link).environmentObject(monitor) }
@@ -273,6 +282,7 @@ struct DetailView: View {
         }
         .padding(16)
         .frame(width: 640)
+        .background(PanelSky())
     }
 
     @ViewBuilder private func line(_ title: String, _ field: String, _ color: Color) -> some View {
@@ -421,5 +431,157 @@ private struct ReadingCountdown: View {
             .background((retry ? Color.orange : Color.blue).opacity(0.10), in: Capsule())
             .accessibilityElement(children: .combine)
         }
+    }
+}
+
+struct PanelSurface: ViewModifier {
+    @AppStorage("liquidGlass") var glass = false
+    @Environment(\.accessibilityReduceTransparency) private var opaque
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: glass ? 16 : 10, style: .continuous)
+        if !glass || opaque {
+            content.background(.background.secondary, in: shape)
+        } else if #available(macOS 26, *) {
+            #if compiler(>=6.2)
+            content.background {
+                Color.clear.glassEffect(.regular, in: shape)
+            }
+            #else
+            content.background(.regularMaterial, in: shape)
+            #endif
+        } else {
+            content.background(.regularMaterial, in: shape)
+                .overlay(shape.stroke(.white.opacity(0.18)))
+        }
+    }
+}
+
+struct PanelSky: View {
+    @AppStorage("liquidGlass") private var glass = false
+    @Environment(\.accessibilityReduceTransparency) private var opaque
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        if glass && !opaque {
+            ZStack {
+                LinearGradient(colors: scheme == .dark ?
+                    [Color(red:0.045,green:0.11,blue:0.22), Color(red:0.06,green:0.08,blue:0.15)] :
+                    [Color(red:0.89,green:0.95,blue:1), Color(red:0.96,green:0.96,blue:1)],
+                    startPoint:.topLeading, endPoint:.bottomTrailing)
+                RadialGradient(colors:[.cyan.opacity(0.23),.clear], center:.leading,
+                               startRadius:0, endRadius:270)
+                RadialGradient(colors:[.indigo.opacity(0.18),.clear], center:.bottomTrailing,
+                               startRadius:0, endRadius:300)
+            }.ignoresSafeArea()
+        }
+    }
+}
+
+struct AlertCenter: View {
+    @ObservedObject var monitor: Monitor
+    @AppStorage("idioma") private var language = L.code
+    @State private var section = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Image(systemName: "bell.badge.fill").font(.title2).foregroundStyle(.blue)
+                    .frame(width: 42, height: 42).modifier(PanelSurface())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L.t("Centro de alertas")).font(.title2.bold())
+                    Text(L.t("Este Mac") + " · " + L.t("En cada lectura")).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button(L.t("Cerrar")) { BuboPanel.alerts.close() }
+            }
+            Picker("", selection: $section) {
+                Text(L.t("Reglas")).tag(0)
+                Text(L.t("Activas") + " · " + String(monitor.alerts.current.count)).tag(1)
+                Text(L.t("Esta sesión")).tag(2)
+            }.pickerStyle(.segmented).labelsHidden()
+            if section == 0 {
+                VStack(spacing: 0) {
+                    ForEach(AlertRule.allCases) { rule in
+                        ruleRow(rule)
+                        if rule != .activity { Divider() }
+                    }
+                }.padding(.horizontal, 14).padding(.vertical, 4).modifier(PanelSurface())
+                VStack(alignment: .leading, spacing: 9) {
+                    Toggle(L.t("Avisar solo en el Mac que consulta Tuya"), isOn: toggle(\.leaderOnly))
+                    Toggle(L.t("Sonido de las alertas"), isOn: toggle(\.sound))
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(14).modifier(PanelSurface())
+            } else {
+                let items = section == 1 ? monitor.alerts.current : monitor.alerts.recent
+                if items.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName:"bell").font(.largeTitle).foregroundStyle(.secondary)
+                        Text(L.t("Sin alertas")).font(.headline)
+                    }.frame(maxWidth:.infinity, maxHeight:.infinity).modifier(PanelSurface())
+                } else {
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                                HStack(spacing: 12) {
+                                    Image(systemName:item.rule.symbol).foregroundStyle(tint(item.rule)).frame(width:26)
+                                    VStack(alignment:.leading, spacing:4) {
+                                        Text(item.name).bold()
+                                        Text(item.rule.title).font(.callout)
+                                    }
+                                    Spacer()
+                                    VStack(alignment:.trailing, spacing:4) {
+                                        Text(item.detail).bold()
+                                        Text(item.since, style:.time).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }.padding(12).modifier(PanelSurface())
+                            }
+                        }.padding(3)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal,20).padding(.top,30).padding(.bottom,12)
+        .frame(width: 540, height: 610, alignment:.top)
+        .background(PanelSky())
+    }
+
+    private func toggle(_ path: WritableKeyPath<AlertSettings, Bool>) -> Binding<Bool> {
+        Binding(get: { monitor.rules[keyPath:path] }, set: { value in
+            var rules = monitor.rules
+            rules[keyPath:path] = value
+            monitor.saveRules(rules)
+        })
+    }
+
+    private func tint(_ rule: AlertRule) -> Color {
+        switch rule {
+        case .heat, .battery: return .orange
+        case .door, .activity: return .indigo
+        case .offline: return .secondary
+        case .water: return .red
+        default: return .blue
+        }
+    }
+
+    private func ruleRow(_ rule: AlertRule) -> some View {
+        let enabled = monitor.rules.enabled.contains(rule)
+        let limit = monitor.rules.limit(rule)
+        return HStack(spacing: 10) {
+            Image(systemName:rule.symbol).foregroundStyle(tint(rule)).frame(width:24)
+            Text(rule.title).font(.callout.weight(.medium))
+            Spacer()
+            if let range = rule.range {
+                Text(rule.label(limit)).monospacedDigit().foregroundStyle(enabled ? .primary : .secondary)
+                Stepper(rule.title, value:Binding(get:{ monitor.rules.limit(rule) }, set:{ newValue in
+                    var next = monitor.rules
+                    next.limits[rule] = newValue
+                    monitor.saveRules(next)
+                }), in:range).labelsHidden()
+            }
+            Toggle(rule.title, isOn:Binding(get: { monitor.rules.enabled.contains(rule) },set:{ value in
+                var next = monitor.rules
+                if value { next.enabled.insert(rule) } else { next.enabled.remove(rule) }
+                monitor.saveRules(next)
+            })).labelsHidden().toggleStyle(.switch).controlSize(.small)
+        }.frame(height:43)
     }
 }

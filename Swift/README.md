@@ -15,7 +15,7 @@ The panel can also be opened from an iPhone on the home Wi-Fi (port 8766, protec
 Updates: the app installs the latest GitHub release when it is newer and has a `Buho-Swift.zip`
 file (built by the "Build Swift app" workflow).
 
-## Búho Link · v13
+## Búho Link · v15
 
 [Configuración y prueba de relevo en español](BUHO-LINK.es.md)
 

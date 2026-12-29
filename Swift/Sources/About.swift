@@ -1,10 +1,13 @@
 import SwiftUI
 
 struct AppActions: View {
+    @AppStorage("liquidGlass") private var glass = false
     @ObservedObject var monitor: Monitor
     @AppStorage("idioma") private var language = L.code
 
     var body: some View {
+        Toggle("Liquid Glass", isOn: $glass)
+        Button(L.t("Centro de alertas")) { BuboPanel.alerts.show(AlertCenter(monitor: monitor)) }
         Button(L.t("Acerca de Búho")) { BuboPanel.about.show(AboutView()) }
         Button(L.t("Buscar actualizaciones…")) {
             BuboPanel.updates.show(UpdateView(monitor: monitor))
@@ -22,8 +25,9 @@ struct AppActions: View {
 }
 
 @MainActor
-private final class BuboPanel: NSPanel {
+final class BuboPanel: NSPanel {
     static let about = BuboPanel()
+    static let alerts = BuboPanel()
     static let updates = BuboPanel()
 
     private convenience init() {
