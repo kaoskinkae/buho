@@ -67,6 +67,10 @@ final class Monitor: ObservableObject {
     @Published var updateError: String?
 
     let history = History()
+    @Published private(set) var daily = DailyLog()
+    @Published private(set) var clock = Date()
+    var mood: OwlMood { OwlMood.at(clock, alert: hasAlert) }
+    let launched = Date()
     lazy var link = BuhoLink(history: history, preferred: UserDefaults.standard.bool(forKey: "preferredMac"))
     @Published private(set) var alerts = AlertEngine()
     @Published private(set) var rules = AlertSettings.load()
@@ -85,6 +89,8 @@ final class Monitor: ObservableObject {
         guard Date().timeIntervalSince(updated) <= max(90, interval * 2 + 30) else { return }
         let fresh = alerts.evaluate(rooms: rooms, sensors: sensors, at: updated, interval: interval,
                                     settings: rules, history: history, mayNotify: !rules.leaderOnly || link.direct)
+        daily.record(alerts, at: updated, interval: interval)
+        cache?.saveDaily(daily)
         for item in fresh {
             let content = UNMutableNotificationContent()
             content.title = "Búho · " + item.name
@@ -162,6 +168,13 @@ final class Monitor: ObservableObject {
             self.error = nil
             self.evaluateAlerts()
         }
+        Task { [weak self] in
+            while let delay = Calendar.current.dateInterval(of: .minute, for: Date())?.end.timeIntervalSinceNow {
+                do { try await Task.sleep(for: .seconds(max(0.1, delay))) } catch { return }
+                guard let self else { return }
+                self.clock = Date()
+            }
+        }
         configureLink(UserDefaults.standard.bool(forKey: "buhoLink"))
         Task {
             while !Task.isCancelled {
@@ -188,6 +201,7 @@ final class Monitor: ObservableObject {
             configuredProject = project
             cache = project.map { ReadingCache(project: $0, folder: Storage.folder) }
             cached = false
+            daily = cache?.loadDaily() ?? DailyLog()
             if let saved = cache?.load() {
                 rooms = saved.rooms
                 sensors = saved.sensors
@@ -502,6 +516,22 @@ struct ReadingCache {
 
     func save(_ snapshot: LinkSnapshot) {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        write(data, to: url)
+    }
+
+    private var dailyURL: URL { url.appendingPathExtension("daily") }
+
+    func loadDaily() -> DailyLog? {
+        guard let data = try? Data(contentsOf: dailyURL) else { return nil }
+        return try? JSONDecoder().decode(DailyLog.self, from: data)
+    }
+
+    func saveDaily(_ log: DailyLog) {
+        guard let data = try? JSONEncoder().encode(log) else { return }
+        write(data, to: dailyURL)
+    }
+
+    private func write(_ data: Data, to url: URL) {
         let temp = url.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
         let fm = FileManager.default
         guard fm.createFile(atPath: temp.path, contents: data, attributes: [.posixPermissions: 0o600]) else { return }

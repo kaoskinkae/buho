@@ -1,5 +1,10 @@
 # Changelog
 
+## v18 · Owl expressions and daily summary
+- The owl sleeps from 22:00 to 07:00 local time. Alerts and errors take priority.
+- The two-second welcome animation respects Reduce Motion.
+- Click the dashboard owl or choose Daily Summary to review incidents recorded on this Mac today and yesterday. Recording starts with v18.
+
 ## v17 · Door, window and vibration alerts
 - Configure opening delays and closing notifications independently for doors and windows. Closing alerts start disabled and appear in session history when a previously open contact closes.
 - Existing opening settings apply to both groups. Vibration inherits the previous activity setting and can now be muted separately.

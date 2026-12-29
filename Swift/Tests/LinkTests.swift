@@ -12,6 +12,7 @@ struct LinkTests {
             return History(folder: folder)
         }
         try checkAlerts(try db("alerts"))
+        try checkPersonality(try db("owl"), folder: root)
         let a = try db("a"), b = try db("b")
         let first = BuhoLink(history: a), second = BuhoLink(history: b)
         precondition(first.id == a.linkIdentity())
@@ -235,4 +236,47 @@ private func checkAlerts(_ history: History) throws {
     precondition(contacts(4500) == [.vibration])
     print("Independent contacts, closure events, gaps, vibration and migration OK")
     print("Alert thresholds + duration + recovery + preference OK")
+}
+
+@MainActor
+private func checkPersonality(_ history: History, folder: URL) throws {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(secondsFromGMT: 0)!
+    let midnight = Date(timeIntervalSince1970: 86400 * 10)
+    for (hour, expected) in [(0, OwlMood.asleep), (6,.asleep), (7,.awake), (21,.awake), (22,.asleep)] {
+        let date = midnight.addingTimeInterval(Double(hour * 3600))
+        precondition(OwlMood.at(date, alert: false, calendar: cal) == expected)
+        precondition(OwlMood.at(date, alert: true, calendar: cal) == .alert)
+    }
+    var log = DailyLog()
+    var engine = AlertEngine()
+    var config = AlertSettings()
+    config.enabled = [.door,.doorClosed]
+    var door = Sensor(id:"d", name:"Door", kind:.door, active:true, today:0, battery:nil, low:false, online:true)
+    func read(_ seconds: Double) {
+        let date = midnight.addingTimeInterval(seconds)
+        _ = engine.evaluate(rooms:[], sensors:[door], at:date, interval:150, settings:config,
+                            history:history, mayNotify:false)
+        log.record(engine, at:date, interval:150, calendar:cal)
+    }
+    read(-60)
+    read(-60)
+    let cache = ReadingCache(project:"owl", folder:folder)
+    cache.saveDaily(log)
+    let restored = cache.loadDaily()
+    precondition(restored == log)
+    log = restored!
+    engine = AlertEngine()
+    read(60)
+    precondition(log.observed(midnight, calendar:cal) && log.day(midnight, calendar:cal).isEmpty)
+    door.active = false
+    read(120)
+    read(120)
+    precondition(log.day(midnight, calendar:cal).map(\.rule) == [.doorClosed])
+    precondition(log.entries.count == 2)
+    read(86400)
+    precondition(log.entries.count == 1)
+    read(172800)
+    precondition(log.entries.isEmpty)
+    print("Owl hours, alert priority, daily totals, restart and retention OK")
 }

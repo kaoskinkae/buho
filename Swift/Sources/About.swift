@@ -9,6 +9,7 @@ struct AppActions: View {
         Menu(L.t("Idioma")) { LanguageChoices(language: $language) }
         Toggle("Liquid Glass", isOn: $glass)
         Button(L.t("Centro de alertas")) { BuboPanel.alerts.show(AlertCenter(monitor: monitor)) }
+        Button(L.t("Resumen diario")) { BuboPanel.daily.show(DailyView(monitor: monitor)) }
         Button(L.t("Acerca de Búho")) { BuboPanel.about.show(AboutView()) }
         Button(L.t("Buscar actualizaciones…")) {
             BuboPanel.updates.show(UpdateView(monitor: monitor))
@@ -29,6 +30,7 @@ struct AppActions: View {
 final class BuboPanel: NSPanel {
     static let about = BuboPanel()
     static let alerts = BuboPanel()
+    static let daily = BuboPanel()
     static let updates = BuboPanel()
 
     private convenience init() {

@@ -6,7 +6,7 @@
 <p align="center">Vergleiche die Raumtemperaturen und prüfe auf dem Mac mit deinen SmartLife-Sensoren, ob noch ein Fenster offen ist.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Búho für Mac laden</a></strong><br>
-  <sub>v17 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v18 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Türen, Bewegung und Wasser](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Eine Woche im Wohnzimmer](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Die Screenshots zeigen die spanische Oberfläche mit Beispieldaten. Zum Vergrößern anklicken.</sub></p>
+
+**v18** &nbsp; Die Eule begrüßt dich beim Start, schläft nachts und wacht bei Alarm auf. Klicke im Dashboard auf die Eule für die Vorfälle von heute und gestern.
 
 **v17** &nbsp; Wähle für Türen und Fenster getrennt, ob du beim Öffnen oder Schließen benachrichtigt wirst. Vibrationen lassen sich separat aktivieren.
 

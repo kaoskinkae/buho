@@ -16,9 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 }
 
 /// White owl for the menu bar, with a red dot when something needs attention.
-func owlImage(alert: Bool) -> NSImage {
-    let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
-        let scale = 18.0 / 512.0
+func owlImage(_ mood: OwlMood, size: Double = 18) -> NSImage {
+    let image = NSImage(size: NSSize(width: size, height: size), flipped: true) { _ in
+        let scale = size / 512.0
         func oval(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> NSBezierPath {
             NSBezierPath(ovalIn: NSRect(x: x * scale, y: y * scale, width: width * scale, height: height * scale))
         }
@@ -34,15 +34,31 @@ func owlImage(alert: Bool) -> NSImage {
         triangle([(452, 20), (312, 100), (442, 230)]).fill()
         oval(56, 70, 400, 430).fill()
         NSGraphicsContext.current?.compositingOperation = .clear
-        oval(98, 160, 148, 148).fill()
-        oval(266, 160, 148, 148).fill()
-        triangle([(214, 300), (298, 300), (256, 382)]).fill()
+        for x in [172.0, 340.0] {
+            if mood == .asleep {
+                let lid = NSBezierPath()
+                lid.move(to: NSPoint(x: (x - 55) * scale, y: 212 * scale))
+                lid.curve(to: NSPoint(x: (x + 55) * scale, y: 212 * scale),
+                          controlPoint1: NSPoint(x: (x - 35) * scale, y: 270 * scale),
+                          controlPoint2: NSPoint(x: (x + 35) * scale, y: 270 * scale))
+                lid.lineCapStyle = .round
+                lid.lineWidth = 34 * scale
+                lid.stroke()
+            } else {
+                let radius = mood == .alert ? 82.0 : 70.0
+                oval(x - radius, 222 - radius, radius * 2, radius * 2).fill()
+            }
+        }
+        triangle([(214, 310), (298, 310), (256, 382)]).fill()
         NSGraphicsContext.current?.compositingOperation = .sourceOver
-        oval(142, 204, 60, 60).fill()
-        oval(310, 204, 60, 60).fill()
-        if alert {
+        if mood != .asleep {
+            let radius = mood == .alert ? 22.0 : 33.0
+            if mood == .alert { NSColor.systemOrange.setFill() }
+            for x in [172.0, 340.0] { oval(x - radius, 222 - radius, radius * 2, radius * 2).fill() }
+        }
+        if mood == .alert {
             NSColor.systemRed.setFill()
-            oval(300, 300, 210, 210).fill()
+            oval(322, 310, 182, 182).fill()
         }
         return true
     }
@@ -101,7 +117,7 @@ struct BuhoApp: App {
         MenuBarExtra {
             MenuView().environmentObject(monitor).id(language)
         } label: {
-            Image(nsImage: owlImage(alert: monitor.hasAlert))
+            Image(nsImage: owlImage(monitor.mood))
         }
     }
 }

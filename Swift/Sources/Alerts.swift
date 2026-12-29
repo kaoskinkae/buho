@@ -119,6 +119,7 @@ struct AlertEngine {
     private var previous: Date?
     private(set) var current: [AlertItem] = []
     private(set) var recent: [AlertItem] = []
+    private(set) var closures: [AlertItem] = []
     private var announced = Set<String>()
 
     mutating func evaluate(rooms: [Room], sensors: [Sensor], at date: Date, interval: TimeInterval,
@@ -162,7 +163,7 @@ struct AlertEngine {
             }
         }
         var openNow: [String: Kind] = [:]
-        var closures: [AlertItem] = []
+        closures.removeAll()
         for s in sensors {
             device(s.id, s.name, s.online, s.battery)
             guard s.online, let active = s.active else { continue }
@@ -196,5 +197,51 @@ struct AlertEngine {
         var fresh = closures
         for item in live where announced.insert(item.id).inserted { fresh.append(item) }
         return fresh
+    }
+}
+
+enum OwlMood {
+    case awake, asleep, alert
+
+    static func at(_ date: Date, alert: Bool, calendar: Calendar = .current) -> Self {
+        if alert { return .alert }
+        return (7..<22).contains(calendar.component(.hour, from: date)) ? .awake : .asleep
+    }
+}
+
+/// Separate from notification delivery and the 50-entry session list.
+struct DailyLog: Codable, Equatable {
+    struct Entry: Codable, Equatable {
+        let date: Date
+        let rule: AlertRule
+        let name: String
+    }
+    private(set) var entries: [Entry] = []
+    private var ongoing = Set<String>()
+    private var lastReading: Date?
+    private var readingDays: [Date] = []
+
+    func observed(_ date: Date, calendar: Calendar = .current) -> Bool {
+        readingDays.contains { calendar.isDate($0, inSameDayAs: date) }
+    }
+
+    func day(_ date: Date, calendar: Calendar = .current) -> [Entry] {
+        entries.filter { calendar.isDate($0.date, inSameDayAs: date) }
+    }
+
+    mutating func record(_ engine: AlertEngine, at date: Date, interval: TimeInterval,
+                         calendar: Calendar = .current) {
+        let today = calendar.startOfDay(for: date)
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
+        entries.removeAll { $0.date < yesterday }
+        readingDays.removeAll { $0 < yesterday }
+        if !observed(date, calendar: calendar) { readingDays.append(date) }
+        if let prior = lastReading, date < prior || date.timeIntervalSince(prior) > max(90, interval * 2 + 30) {
+            ongoing.removeAll()
+        }
+        let newItems = engine.closures + engine.current.filter { !ongoing.contains($0.id) }
+        entries.insert(contentsOf: newItems.map { Entry(date: date, rule: $0.rule, name: $0.name) }, at: 0)
+        ongoing = Set(engine.current.map(\.id))
+        lastReading = date
     }
 }

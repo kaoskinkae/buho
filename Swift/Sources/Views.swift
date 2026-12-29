@@ -154,7 +154,11 @@ struct ContentView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 32, height: 32)
+            Button {
+                BuboPanel.daily.show(DailyView(monitor: monitor))
+            } label: {
+                WelcomeOwl(mood: monitor.mood, launch: monitor.launched)
+            }.buttonStyle(.plain).help(L.t("Resumen diario")).accessibilityLabel(L.t("Resumen diario"))
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("Búho").font(.headline)
@@ -648,5 +652,103 @@ struct LanguageChoices: View {
         }
         .pickerStyle(.inline)
         .labelsHidden()
+    }
+}
+
+private struct WelcomeOwl: View {
+    let mood: OwlMood
+    let launch: Date
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var finished = false
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: finished || reduceMotion)) { tick in
+            let t = reduceMotion || finished ? 2 : max(0, tick.date.timeIntervalSince(launch))
+            let wave = t < 2 ? sin(t * .pi) : 0
+            let blink = mood == .awake && (0.78...0.93).contains(t)
+            ZStack {
+                Circle().fill(LinearGradient(colors: mood == .alert ? [.orange, .red] : [.indigo, .black],
+                                            startPoint: .topLeading, endPoint: .bottomTrailing))
+                Image(nsImage: owlImage(blink ? .asleep : mood, size: 26))
+                    .rotationEffect(.degrees(14 * wave))
+                    .offset(y: -2 * abs(wave))
+                if t < 2 {
+                    ForEach(0..<4) { i in
+                        Image(systemName: "sparkle").font(.system(size: 8)).foregroundStyle(.yellow)
+                            .offset(y: -16 - 4 * abs(wave)).rotationEffect(.degrees(Double(i * 90 + 45)))
+                            .opacity(abs(wave))
+                    }
+                }
+            }.frame(width: 34, height: 34)
+        }.task {
+            let remaining = 2 - Date().timeIntervalSince(launch)
+            if remaining > 0 && !reduceMotion { try? await Task.sleep(for: .seconds(remaining)) }
+            finished = true
+        }
+    }
+}
+
+struct DailyView: View {
+    @ObservedObject var monitor: Monitor
+    @State private var yesterday = false
+    @AppStorage("idioma") private var language = L.code
+
+    var body: some View {
+        let calendar = Calendar.current
+        let date = calendar.date(byAdding: .day, value: yesterday ? -1 : 0, to: monitor.clock) ?? monitor.clock
+        let items = monitor.daily.day(date)
+        let groups = Dictionary(grouping: items, by: \.rule)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                WelcomeOwl(mood: monitor.mood, launch: .distantPast)
+                VStack(alignment: .leading) {
+                    Text(L.t("Resumen diario")).font(.title2.bold())
+                    Text(L.t("Este Mac") + " · " + date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(L.locale)))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button(L.t("Cerrar")) { BuboPanel.daily.close() }
+            }
+            Picker(L.t("Resumen diario"), selection: $yesterday) {
+                Text(L.t("Hoy")).tag(false)
+                Text(L.t("Ayer")).tag(true)
+            }.labelsHidden().pickerStyle(.segmented)
+            HStack {
+                Label(L.t("Incidencias"), systemImage: "bell.badge").font(.headline)
+                Spacer()
+                Text(String(items.count)).font(.title.bold().monospacedDigit())
+            }.padding(14).modifier(PanelSurface())
+            if items.isEmpty {
+                let observed = monitor.daily.observed(date)
+                ContentUnavailableView(L.t(observed ? "Sin alertas" : "Sin lecturas registradas"),
+                                       systemImage: observed ? "checkmark.circle" : "clock")
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        ForEach(AlertRule.allCases) { rule in
+                            if let group = groups[rule] {
+                                HStack {
+                                    Label(rule.title, systemImage: rule.symbol).foregroundStyle(.indigo)
+                                    Spacer()
+                                    Text(String(group.count)).bold()
+                                }
+                            }
+                        }
+                        Divider()
+                        ForEach(items.indices, id: \.self) { i in
+                            let item = items[i]
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(item.name).bold()
+                                    Text(item.rule.title).font(.callout).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text(item.date, style: .time).monospacedDigit()
+                            }.padding(10).modifier(PanelSurface())
+                        }
+                    }.padding(4)
+                }
+            }
+        }.padding(22).padding(.top, 12).frame(width: 470, height: 520).background(PanelSky())
     }
 }

@@ -6,7 +6,7 @@
 <p align="center">Consulta la temperatura de cada habitación, comprueba si quedó una ventana abierta y revisa tus sensores SmartLife desde el Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descargar Búho para Mac</a></strong><br>
-  <sub>v17 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v18 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 | [![Puertas, movimiento y agua](Screenshots/sensors.png)](Screenshots/sensors.png) | [![Una semana en el salón](Screenshots/history.png)](Screenshots/history.png) |
 
 <p align="center"><sub>Capturas de la app en español con datos de ejemplo. Pulsa una imagen para ampliarla.</sub></p>
+
+**v18** &nbsp; El búho te saluda al iniciar, duerme de noche y despierta con las alertas. Pulsa el búho del panel para consultar las incidencias de hoy y ayer.
 
 **v17** &nbsp; Elige avisos de apertura y cierre por separado para puertas y ventanas. La vibración tiene su propio interruptor.
 
