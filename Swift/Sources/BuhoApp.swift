@@ -34,7 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 }
 
 /// White owl for the menu bar, with a red dot when something needs attention.
-func owlImage(_ mood: OwlMood, size: Double = 18, lift: Double = 0) -> NSImage {
+func owlImage(_ mood: OwlMood, size: Double = 18, lift: Double = 0, unread: Bool = false) -> NSImage {
     let image = NSImage(size: NSSize(width: size, height: size), flipped: true) { _ in
         let scale = size / 512.0
         func oval(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> NSBezierPath {
@@ -101,7 +101,7 @@ func owlImage(_ mood: OwlMood, size: Double = 18, lift: Double = 0) -> NSImage {
             if mood == .alert { NSColor.systemOrange.setFill() }
             for x in [172.0, 340.0] { oval(x - radius, 222 - radius, radius * 2, radius * 2).fill() }
         }
-        if mood == .alert {
+        if unread {
             NSColor.systemRed.setFill()
             oval(322, 310, 182, 182).fill()
         }
@@ -193,7 +193,7 @@ struct BuhoApp: App {
         MenuBarExtra {
             MenuView().environmentObject(monitor).environmentObject(phone).id(language)
         } label: {
-            Image(nsImage: owlImage(monitor.mood, lift: wings.lift))
+            Image(nsImage: owlImage(monitor.mood, lift: wings.lift, unread: monitor.alerts.unread))
         }
     }
 }
@@ -231,6 +231,7 @@ struct SettingsWindow: View {
     var body: some View {
         SettingsPage(open: { destination in
             switch destination {
+            case .updates: BuboPanel.checkUpdates(monitor)
             case .alerts: BuboPanel.alerts.show(AlertCenter(monitor: monitor))
             case .link: panel = .link
             case .keys: panel = .keys
@@ -249,7 +250,7 @@ struct SettingsWindow: View {
 }
 
 struct SettingsPage: View {
-    enum Destination { case alerts, keys, link, phone }
+    enum Destination { case alerts, keys, link, phone, updates }
     let open: (Destination) -> Void
     let close: () -> Void
     @AppStorage("idioma") private var language = L.code
@@ -317,6 +318,14 @@ struct SettingsPage: View {
                     shortcut(.link, "point.3.connected.trianglepath.dotted", .blue, "Búho Link")
                     shortcut(.phone, "iphone", .mint, "iPhone")
                 }
+            }
+            group("Actualizaciones") {
+                HStack {
+                    Label("Búho v\(Updates.version)", systemImage: "arrow.down.circle.fill")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button(L.t("Buscar actualizaciones…")) { open(.updates) }
+                }.frame(minHeight: 34)
             }
         }
         .toggleStyle(.switch).controlSize(.small).tint(.blue)

@@ -6,7 +6,7 @@
 <p align="center">Compare rooms, check whether you left a window open and follow your SmartLife sensors from your Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Download Búho for Mac</a></strong><br>
-  <sub>v23 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v24 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,16 +19,18 @@
 
 <p align="center"><sub>Screenshots show the Spanish interface with sample data. Select an image to enlarge it.</sub></p>
 
-## [What’s new in Búho v23](https://github.com/kaoskinkae/buho/releases/tag/v23)
+## [What’s new in Búho v24](https://github.com/kaoskinkae/buho/releases/tag/v24)
 
-**What’s new** · Read what’s new before installing and browse previous changes.
+Alerts open first and the red dot clears when you view them. Check for updates in Options.
 
-**History** · Browse changes since v8 even offline. The installed version is marked.
+The circular Refresh sensors button requests new readings. Select Update Búho… in the menu bar to install a new version.
 
-<p align="center"><a href="Screenshots/updates.png"><img src="Screenshots/updates.png" width="460" alt="History · Búho v23 (ES)"></a></p>
+<p align="center"><a href="Screenshots/options24.png"><img src="Screenshots/options24.png" width="460" alt="Búho v24 (ES)"></a></p>
 
 <details>
 <summary>Previous versions</summary>
+
+**v23** &nbsp; Read what’s new before installing and browse previous changes.
 
 **v22** &nbsp; New Options window and two wingbeats on fresh readings.
 

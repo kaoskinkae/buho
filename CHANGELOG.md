@@ -1,5 +1,9 @@
 # Changelog
 
+## v24 · Unread alerts and clearer update controls
+- Alert Center opens on Alerts. Viewing alerts clears the red dot without removing active incidents or session history. New incidents bring it back.
+- Check for updates in Options, or choose Update Búho… from the menu bar. The dashboard refresh button is labeled Refresh sensors in all six languages.
+
 ## v23 · Release notes and update history
 - Review release notes before installing from the menu or dashboard.
 - Browse the history from v8 in six languages, even offline. The installed version is marked.

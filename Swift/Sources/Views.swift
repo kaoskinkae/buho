@@ -125,9 +125,9 @@ struct ContentView: View {
                     BuboPanel.alerts.show(AlertCenter(monitor: monitor))
                 } label: {
                     Label(L.t("Alertas") + " · " + String(monitor.alerts.current.count),
-                          systemImage: monitor.alerts.current.isEmpty ? "bell" : "bell.badge.fill")
+                          systemImage: !monitor.alerts.unread ? "bell" : "bell.badge.fill")
                 }
-                .tint(monitor.alerts.current.isEmpty ? Color.accentColor : .orange)
+                .tint(!monitor.alerts.unread ? Color.accentColor : .orange)
             }
         }
         .padding(12)
@@ -151,7 +151,7 @@ struct ContentView: View {
             Button {
                 BuboPanel.daily.show(DailyView(monitor: monitor))
             } label: {
-                WelcomeOwl(mood: monitor.mood, launch: monitor.launched)
+                WelcomeOwl(mood: monitor.mood, unread: monitor.alerts.unread, launch: monitor.launched)
             }.buttonStyle(.plain).help(L.t("Resumen diario")).accessibilityLabel(L.t("Resumen diario"))
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -185,7 +185,8 @@ struct ContentView: View {
             .padding(.trailing, 8)
             LinkButton(link: monitor.link) { monitor.panel = .link }
             Button { monitor.start() } label: { Image(systemName: "arrow.clockwise").font(.title2) }
-                .help(L.t("Actualizar"))
+                .accessibilityLabel(L.t("Actualizar sensores"))
+                .help(L.t("Actualizar sensores"))
                 .disabled(!monitor.link.direct)
         }
     }
@@ -484,7 +485,7 @@ struct PanelSky: View {
 struct AlertCenter: View {
     @ObservedObject var monitor: Monitor
     @AppStorage("idioma") private var language = L.code
-    @State private var section = 0
+    @State private var section = 1
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -499,9 +500,9 @@ struct AlertCenter: View {
                 Button(L.t("Cerrar")) { BuboPanel.alerts.close() }
             }
             Picker("", selection: $section) {
-                Text(L.t("Reglas")).tag(0)
-                Text(L.t("Activas") + " · " + String(monitor.alerts.current.count)).tag(1)
+                Text(L.t("Alertas") + " · " + String(monitor.alerts.current.count)).tag(1)
                 Text(L.t("Esta sesión")).tag(2)
+                Text(L.t("Reglas")).tag(0)
             }.pickerStyle(.segmented).labelsHidden()
             if section == 0 {
                 ScrollView {
@@ -559,6 +560,13 @@ struct AlertCenter: View {
         .padding(.horizontal,20).padding(.top,30).padding(.bottom,12)
         .frame(width: 540, height: 610, alignment:.top)
         .background(PanelSky())
+        .onAppear { monitor.markAlertsRead() }
+        .onChange(of: section) { _, value in
+            if value != 0 { monitor.markAlertsRead() }
+        }
+        .onChange(of: monitor.alerts.unread) { _, unread in
+            if unread && section != 0 && BuboPanel.alerts.isKeyWindow { monitor.markAlertsRead() }
+        }
     }
 
     private func toggle(_ path: WritableKeyPath<AlertSettings, Bool>) -> Binding<Bool> {
@@ -655,6 +663,7 @@ struct LanguageChoices: View {
 
 private struct WelcomeOwl: View {
     let mood: OwlMood
+    let unread: Bool
     let launch: Date
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var finished = false
@@ -668,7 +677,7 @@ private struct WelcomeOwl: View {
             ZStack {
                 Circle().fill(LinearGradient(colors: mood == .alert ? [.orange, .red] : [.indigo, .black],
                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                Image(nsImage: owlImage(blink ? .asleep : mood, size: 26))
+                Image(nsImage: owlImage(blink ? .asleep : mood, size: 26, unread: unread))
                     .rotationEffect(.degrees(14 * wave))
                     .offset(y: -2 * abs(wave))
                 if t < 2 {
@@ -699,7 +708,7 @@ struct DailyView: View {
         let groups = Dictionary(grouping: items, by: \.rule)
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                WelcomeOwl(mood: monitor.mood, launch: .distantPast)
+                WelcomeOwl(mood: monitor.mood, unread: monitor.alerts.unread, launch: .distantPast)
                 VStack(alignment: .leading) {
                     Text(L.t("Resumen diario")).font(.title2.bold())
                     Text(L.t("Este Mac") + " · " + date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(L.locale)))

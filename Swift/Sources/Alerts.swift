@@ -120,6 +120,9 @@ struct AlertEngine {
     private(set) var current: [AlertItem] = []
     private(set) var recent: [AlertItem] = []
     private(set) var closures: [AlertItem] = []
+    private(set) var unread = false
+    mutating func markRead() { unread = false }
+
     private var announced = Set<String>()
 
     mutating func evaluate(rooms: [Room], sensors: [Sensor], at date: Date, interval: TimeInterval,
@@ -189,7 +192,9 @@ struct AlertEngine {
         openContacts = openNow
         started = started.filter { seen.contains($0.key) }
         let existing = Set(current.map(\.id))
-        recent.insert(contentsOf: closures + live.filter { !existing.contains($0.id) }, at: 0)
+        let additions = closures + live.filter { !existing.contains($0.id) }
+        if !additions.isEmpty { unread = true }
+        recent.insert(contentsOf: additions, at: 0)
         recent = Array(recent.prefix(50))
         current = live
         announced.formIntersection(live.map(\.id))

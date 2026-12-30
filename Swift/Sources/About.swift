@@ -4,9 +4,8 @@ struct AppActions: View {
     @ObservedObject var monitor: Monitor
     var body: some View {
         Button(L.t("Acerca de Búho")) { BuboPanel.about.show(AboutView()) }
-        Button(L.t("Buscar actualizaciones…")) {
-            BuboPanel.updates.show(UpdateView(monitor: monitor))
-            Task { await monitor.checkUpdates(manual: true) }
+        Button(L.t("Actualizar Búho…")) {
+            BuboPanel.checkUpdates(monitor)
         }
         .disabled(monitor.updating)
         if let latest = monitor.newVersion {
@@ -26,6 +25,11 @@ final class BuboPanel: NSPanel {
     static let daily = BuboPanel()
     static let reports = BuboPanel()
     static let updates = BuboPanel()
+
+    static func checkUpdates(_ monitor: Monitor) {
+        updates.show(UpdateView(monitor: monitor))
+        Task { await monitor.checkUpdates(manual: true) }
+    }
 
     private convenience init() {
         self.init(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView],

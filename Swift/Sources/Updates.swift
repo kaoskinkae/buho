@@ -15,6 +15,7 @@ enum Updates {
     }
 
     static let history: [Int: String] = [
+        24: "Las alertas aparecen primero y el punto rojo desaparece al consultarlas. Busca actualizaciones desde Opciones.",
         23: "Consulta las novedades antes de instalar y revisa los cambios de las versiones anteriores.",
         22: "Nueva ventana de Opciones y dos aleteos al recibir una lectura nueva.",
         21: "Acceso directo a Opciones desde el engranaje junto a Búho Link.",

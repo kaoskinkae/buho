@@ -145,7 +145,7 @@ private func checkReleases() throws {
     precondition(Updates.notes(body, language: "es") == "• Historial")
     precondition(Updates.notes(body, language: "fr") == "• History")
     precondition(Updates.notes([:]) == L.t("Sin notas de versión."))
-    precondition(Set(8...23).isSubset(of: Updates.history.keys))
+    precondition(Set(8...24).isSubset(of: Updates.history.keys))
     let valid = try release([asset])
     let upgrade = try Updates.parse(valid, installed: 13)
     let current = try Updates.parse(valid, installed: 14)
@@ -181,11 +181,16 @@ private func checkAlerts(_ history: History) throws {
     }
     precondition(events(0,notify:false).isEmpty)
     precondition(events(0) == [.heat,.humidity,.drop,.battery])
-    precondition(events(150).isEmpty)
+    precondition(engine.unread)
+    engine.markRead()
+    precondition(!engine.unread && !engine.current.isEmpty && !engine.recent.isEmpty)
+    precondition(events(150).isEmpty && !engine.unread)
     precondition(events(300) == [.door])
-    precondition(events(300).isEmpty)
+    precondition(engine.unread)
+    engine.markRead()
+    precondition(events(300).isEmpty && !engine.unread)
     door.active = false
-    precondition(events(450) == [.doorClosed])
+    precondition(events(450) == [.doorClosed] && engine.unread)
     precondition(events(450).isEmpty && !engine.current.contains { $0.rule == .doorClosed })
     door.active = true
     precondition(events(600).isEmpty)

@@ -84,6 +84,10 @@ final class Monitor: ObservableObject {
     @Published private(set) var alerts = AlertEngine()
     @Published private(set) var rules = AlertSettings.load()
 
+    func markAlertsRead() {
+        if alerts.unread { alerts.markRead() }
+    }
+
     func saveRules(_ value: AlertSettings) {
         rules = value
         UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: "alertSettings")
