@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import CryptoKit
 import UserNotifications
@@ -84,6 +85,17 @@ final class Monitor: ObservableObject {
     @Published private(set) var alerts = AlertEngine()
     @Published private(set) var rules = AlertSettings.load()
 
+    // MenuBarExtra uses a native menu, even when the dashboard is closed.
+    static func isOwlMenu(_ menu: NSMenu) -> Bool {
+        menu.items.contains { $0.title == L.t("Abrir panel") }
+    }
+
+    @objc private func menuOpened(_ notification: Notification) {
+        guard alerts.unread, let menu = notification.object as? NSMenu,
+              Self.isOwlMenu(menu) else { return }
+        markAlertsRead()
+    }
+
     func markAlertsRead() {
         if alerts.unread { alerts.markRead() }
     }
@@ -169,6 +181,8 @@ final class Monitor: ObservableObject {
     }
 
     init() {
+        NotificationCenter.default.addObserver(self, selector: #selector(menuOpened(_:)),
+                                               name: NSMenu.didBeginTrackingNotification, object: nil)
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         link.onRoleChange = { [weak self] in self?.start() }
         link.onSnapshot = { [weak self] snapshot in

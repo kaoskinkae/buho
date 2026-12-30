@@ -1,5 +1,8 @@
 # Changelog
 
+## v25 · Clear the red dot from the menu bar
+- Opening the owl menu marks alerts as read. Active alerts and session history remain available, and new alerts bring the dot back.
+
 ## v24 · Unread alerts and clearer update controls
 - Alert Center opens on Alerts. Viewing alerts clears the red dot without removing active incidents or session history. New incidents bring it back.
 - Check for updates in Options, or choose Update Búho… from the menu bar. The dashboard refresh button is labeled Refresh sensors in all six languages.

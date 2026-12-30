@@ -6,7 +6,7 @@
 <p align="center">Vergleiche die Raumtemperaturen und prüfe auf dem Mac mit deinen SmartLife-Sensoren, ob noch ein Fenster offen ist.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Búho für Mac laden</a></strong><br>
-  <sub>v24 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v25 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,16 +19,14 @@
 
 <p align="center"><sub>Die Screenshots zeigen die spanische Oberfläche mit Beispieldaten. Zum Vergrößern anklicken.</sub></p>
 
-## [Neu in Búho v24](https://github.com/kaoskinkae/buho/releases/tag/v24)
+## [Neu in Búho v25](https://github.com/kaoskinkae/buho/releases/tag/v25)
 
-Warnungen erscheinen zuerst. Beim Lesen verschwindet der rote Punkt. Unter Optionen kannst du nach Updates suchen.
-
-Der runde Pfeil aktualisiert die Sensorwerte. Wähle „Búho aktualisieren…“ in der Menüleiste, um eine neue Version zu installieren.
-
-<p align="center"><a href="Screenshots/options24.png"><img src="Screenshots/options24.png" width="460" alt="Búho v24 (ES)"></a></p>
+**Beim Öffnen des Eulenmenüs verschwindet der rote Punkt.** Die Meldungen bleiben in der Warnzentrale verfügbar. Bei einer neuen Warnung erscheint der Punkt wieder.
 
 <details>
 <summary>Frühere Versionen</summary>
+
+**v24** &nbsp; Warnungen erscheinen zuerst. Beim Lesen verschwindet der rote Punkt. Unter Optionen kannst du nach Updates suchen.
 
 **v23** &nbsp; Lies vor der Installation die Neuerungen und sieh dir frühere Änderungen an.
 

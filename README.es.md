@@ -6,7 +6,7 @@
 <p align="center">Consulta la temperatura de cada habitación, comprueba si quedó una ventana abierta y revisa tus sensores SmartLife desde el Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descargar Búho para Mac</a></strong><br>
-  <sub>v24 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v25 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,16 +19,14 @@
 
 <p align="center"><sub>Capturas de la app en español con datos de ejemplo. Pulsa una imagen para ampliarla.</sub></p>
 
-## [Novedades de Búho v24](https://github.com/kaoskinkae/buho/releases/tag/v24)
+## [Novedades de Búho v25](https://github.com/kaoskinkae/buho/releases/tag/v25)
 
-Las alertas aparecen primero y el punto rojo desaparece al consultarlas. Busca actualizaciones desde Opciones.
-
-El botón circular «Actualizar sensores» pide nuevas lecturas. Para instalar una versión nueva, elige «Actualizar Búho…» en el menú superior.
-
-<p align="center"><a href="Screenshots/options24.png"><img src="Screenshots/options24.png" width="460" alt="Búho v24 (ES)"></a></p>
+**El punto rojo desaparece al abrir el menú del búho.** Las alertas siguen disponibles en el Centro de alertas. El punto vuelve cuando llega una alerta nueva.
 
 <details>
 <summary>Versiones anteriores</summary>
+
+**v24** &nbsp; Las alertas aparecen primero y el punto rojo desaparece al consultarlas. Busca actualizaciones desde Opciones.
 
 **v23** &nbsp; Consulta las novedades antes de instalar y revisa los cambios de las versiones anteriores.
 

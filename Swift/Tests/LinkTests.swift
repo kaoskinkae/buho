@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 @main
@@ -6,6 +7,11 @@ struct LinkTests {
         let cycle = (0...24).map(WingCycle.lift)
         precondition(cycle.indices.filter { cycle[$0] == 1 } == [6, 18])
         precondition(cycle.indices.filter { cycle[$0] == 0 } == [0, 12, 24])
+        let menu = NSMenu()
+        menu.addItem(withTitle: L.t("Opciones"), action: nil, keyEquivalent: "")
+        precondition(!Monitor.isOwlMenu(menu))
+        menu.addItem(withTitle: L.t("Abrir panel"), action: nil, keyEquivalent: "")
+        precondition(Monitor.isOwlMenu(menu))
         try checkReleases()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -145,7 +151,7 @@ private func checkReleases() throws {
     precondition(Updates.notes(body, language: "es") == "• Historial")
     precondition(Updates.notes(body, language: "fr") == "• History")
     precondition(Updates.notes([:]) == L.t("Sin notas de versión."))
-    precondition(Set(8...24).isSubset(of: Updates.history.keys))
+    precondition(Set(8...25).isSubset(of: Updates.history.keys))
     let valid = try release([asset])
     let upgrade = try Updates.parse(valid, installed: 13)
     let current = try Updates.parse(valid, installed: 14)

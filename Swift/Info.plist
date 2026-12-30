@@ -11,8 +11,8 @@
 <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>Buho</string>
-<key>CFBundleShortVersionString</key><string>24.0</string>
-<key>CFBundleVersion</key><string>24</string>
+<key>CFBundleShortVersionString</key><string>25.0</string>
+<key>CFBundleVersion</key><string>25</string>
 <key>NSBonjourServices</key><array><string>_buho-link._tcp</string></array>
 <key>NSLocalNetworkUsageDescription</key><string>Búho uses your local network to discover linked Macs and serve the optional web panel.</string>
 <key>LSUIElement</key><true/>
