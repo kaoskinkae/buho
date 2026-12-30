@@ -15,6 +15,7 @@ enum Updates {
     }
 
     static let history: [Int: String] = [
+        27: "Pasa el ratón sobre una habitación para ver las mínimas y máximas de hoy y sus horas.",
         26: "Gráfica de batería y estimación de autonomía por habitación.",
         25: "El punto rojo desaparece al abrir el menú del búho.",
         24: "Las alertas aparecen primero y el punto rojo desaparece al consultarlas. Busca actualizaciones desde Opciones.",

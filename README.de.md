@@ -6,7 +6,7 @@
 <p align="center">Vergleiche die Raumtemperaturen und prüfe auf dem Mac mit deinen SmartLife-Sensoren, ob noch ein Fenster offen ist.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Búho für Mac laden</a></strong><br>
-  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Die Screenshots zeigen die spanische Oberfläche mit Beispieldaten. Zum Vergrößern anklicken.</sub></p>
 
-## [Neu in Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
+## [Neu in Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
 
-**Batterieverlauf und geschätzte Laufzeit pro Raum.** Öffne einen Raum, um Batteriestand, Temperatur und Luftfeuchtigkeit zu sehen. Die rote Linie markiert die Warnschwelle. Búho zeigt bei ausreichenden Daten den Verbrauch über 7 und 30 Tage an und weist auf mögliche Batteriewechsel hin.
+**Fahre über einen Raum, um die heutigen Tiefst- und Höchstwerte mit Uhrzeit zu sehen.** Die Sprechblase zeigt Temperatur und Luftfeuchtigkeit mit Tiefstwerten in Blau und Höchstwerten in Rot. Bei gleichen Werten erscheint die erste Uhrzeit.
 
-<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Batterieverlauf und geschätzte Laufzeit pro Raum. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Fahre über einen Raum, um die heutigen Tiefst- und Höchstwerte mit Uhrzeit zu sehen. (ES)"></a></p>
 
 <details>
 <summary>Frühere Versionen</summary>
+
+**v26** &nbsp; Batterieverlauf und geschätzte Laufzeit pro Raum.
 
 **v25** &nbsp; Beim Öffnen des Eulenmenüs verschwindet der rote Punkt. Die Meldungen bleiben in der Warnzentrale verfügbar. Bei einer neuen Warnung erscheint der Punkt wieder.
 

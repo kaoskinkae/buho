@@ -57,6 +57,43 @@ final class History {
         }
     }
 
+    struct Sample {
+        let date: Date
+        let value: Double
+    }
+
+    struct Extremes {
+        var low: Sample
+        var high: Sample
+    }
+
+    struct DailyExtremes {
+        var temperature: Extremes?
+        var humidity: Extremes?
+    }
+
+    func dailyExtremes(_ id: String, on date: Date) -> DailyExtremes {
+        guard let day = Calendar.current.dateInterval(of: .day, for: date) else { return DailyExtremes() }
+        let bounds: [Any] = [id, Int64(day.start.timeIntervalSince1970 * 1000), Int64(day.end.timeIntervalSince1970 * 1000)]
+        func range(_ field: String) -> Extremes? {
+            // Keep the first occurrence of ties, before chart averaging.
+            let rows = run("select ts,v from lect where id=? and ts>=? and ts<? and campo=? order by ts",
+                           bounds + [field])
+            var result: Extremes?
+            for row in rows {
+                guard let time = row[0], let value = row[1] else { continue }
+                let sample = Sample(date: Date(timeIntervalSince1970: time / 1000), value: value)
+                if var pair = result {
+                    if value < pair.low.value { pair.low = sample }
+                    if value > pair.high.value { pair.high = sample }
+                    result = pair
+                } else { result = Extremes(low: sample, high: sample) }
+            }
+            return result
+        }
+        return DailyExtremes(temperature: range("t"), humidity: range("h"))
+    }
+
     func temperatureRange(_ id: String, on date: Date) -> (Double, Double)? {
         guard let day = Calendar.current.dateInterval(of: .day, for: date),
               let row = run("select min(v),max(v) from lect where id=? and campo='t' and ts>=? and ts<?",

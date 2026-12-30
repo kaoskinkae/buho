@@ -6,7 +6,7 @@
 <p align="center">Confronta le temperature delle stanze e controlla dal Mac se una finestra è rimasta aperta con i sensori SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Scarica Búho per Mac</a></strong><br>
-  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Schermate in spagnolo con dati di esempio. Seleziona un’immagine per ingrandirla.</sub></p>
 
-## [Novità di Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
+## [Novità di Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
 
-**Grafico della batteria e autonomia stimata per stanza.** Apri una stanza per vedere batteria, temperatura e umidità. La linea rossa indica la soglia di batteria scarica. Búho mostra il consumo a 7 e 30 giorni quando ci sono dati sufficienti e segnala le possibili sostituzioni delle pile.
+**Passa il mouse su una stanza per vedere le minime e le massime di oggi con gli orari.** Il fumetto mostra temperatura e umidità, con le minime in blu e le massime in rosso. Per i valori ripetuti mostra l’ora della prima rilevazione.
 
-<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Grafico della batteria e autonomia stimata per stanza. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Passa il mouse su una stanza per vedere le minime e le massime di oggi con gli orari. (ES)"></a></p>
 
 <details>
 <summary>Versioni precedenti</summary>
+
+**v26** &nbsp; Grafico della batteria e autonomia stimata per stanza.
 
 **v25** &nbsp; Il punto rosso scompare quando apri il menu del gufo. Gli avvisi restano disponibili nel centro avvisi. Il punto ricompare quando arriva un nuovo avviso.
 

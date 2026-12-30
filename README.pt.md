@@ -6,7 +6,7 @@
 <p align="center">Compare as temperaturas das divisões e verifique no Mac se deixou uma janela aberta com os sensores SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descarregar Búho para Mac</a></strong><br>
-  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Capturas em espanhol com dados de exemplo. Selecione uma imagem para a ampliar.</sub></p>
 
-## [Novidades do Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
+## [Novidades do Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
 
-**Gráfico da bateria e autonomia estimada por divisão.** Abra uma divisão para ver a bateria, a temperatura e a humidade. A linha vermelha indica o limite de bateria fraca. O Búho mostra o consumo em 7 e 30 dias quando há dados suficientes e assinala possíveis trocas de pilhas.
+**Passe o rato sobre uma divisão para ver as mínimas e máximas de hoje e as respetivas horas.** O balão mostra a temperatura e a humidade, com as mínimas a azul e as máximas a vermelho. Quando um valor se repete, aparece a hora do primeiro registo.
 
-<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Gráfico da bateria e autonomia estimada por divisão. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Passe o rato sobre uma divisão para ver as mínimas e máximas de hoje e as respetivas horas. (ES)"></a></p>
 
 <details>
 <summary>Versões anteriores</summary>
+
+**v26** &nbsp; Gráfico da bateria e autonomia estimada por divisão.
 
 **v25** &nbsp; O ponto vermelho desaparece ao abrir o menu da coruja. Os alertas continuam disponíveis no centro de alertas. O ponto volta quando chega um novo alerta.
 

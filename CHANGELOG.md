@@ -1,5 +1,9 @@
 # Changelog
 
+## v27 · Daily lows and highs at a glance
+- Hover over a room for half a second to see today’s temperature and humidity extremes and their first recorded times.
+- Split the battery chart into smaller views to address a compiler timeout in Xcode 16.4.
+
 ## v26 · Battery history by room
 - View battery levels alongside temperature and humidity, with a red line at the configured low battery threshold.
 - Track 7-day and 30-day consumption in percentage points. Daily medians help estimate remaining life and identify possible battery replacements.

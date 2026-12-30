@@ -6,7 +6,7 @@
 <p align="center">Compare rooms, check whether you left a window open and follow your SmartLife sensors from your Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Download Búho for Mac</a></strong><br>
-  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Screenshots show the Spanish interface with sample data. Select an image to enlarge it.</sub></p>
 
-## [What’s new in Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
+## [What’s new in Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
 
-**Battery chart and runtime estimate for each room.** Open a room to see battery level alongside temperature and humidity. The red line shows the low battery threshold. Búho reports 7-day and 30-day usage when enough data is available and flags possible battery replacements.
+**Hover over a room to see today’s lows and highs and when they occurred.** The speech bubble shows temperature and humidity, with lows in blue and highs in red. Repeated values show the first recorded time.
 
-<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Battery chart and runtime estimate for each room. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Hover over a room to see today’s lows and highs and when they occurred. (ES)"></a></p>
 
 <details>
 <summary>Previous versions</summary>
+
+**v26** &nbsp; Battery chart and runtime estimate for each room.
 
 **v25** &nbsp; The red dot clears when you open the owl menu. Alerts remain in Alert Center. The dot returns when a new alert arrives.
 

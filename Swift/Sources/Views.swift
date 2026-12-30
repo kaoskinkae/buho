@@ -79,6 +79,171 @@ struct Card<Content: View>: View {
     }
 }
 
+private struct SpeechBubble: Shape {
+    let tip: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height - 25
+        let x = min(max(tip, 18), w - 18)
+        let base = min(max(x - 36, 58), w - 58)
+        var path = Path()
+        path.move(to: CGPoint(x: 38, y: 0))
+        path.addLine(to: CGPoint(x: w - 38, y: 0))
+        path.addQuadCurve(to: CGPoint(x: w, y: 38), control: CGPoint(x: w, y: 0))
+        path.addLine(to: CGPoint(x: w, y: h - 38))
+        path.addQuadCurve(to: CGPoint(x: w - 38, y: h), control: CGPoint(x: w, y: h))
+        path.addLine(to: CGPoint(x: base + 18, y: h))
+        path.addQuadCurve(to: CGPoint(x: x, y: h + 25), control: CGPoint(x: base + 21, y: h + 16))
+        path.addQuadCurve(to: CGPoint(x: base - 18, y: h), control: CGPoint(x: base, y: h + 23))
+        path.addLine(to: CGPoint(x: 38, y: h))
+        path.addQuadCurve(to: CGPoint(x: 0, y: h - 38), control: CGPoint(x: 0, y: h))
+        path.addLine(to: CGPoint(x: 0, y: 38))
+        path.addQuadCurve(to: CGPoint(x: 38, y: 0), control: .zero)
+        path.closeSubpath()
+        return path
+    }
+}
+
+struct RoomExtremes: View {
+    let name: String
+    let values: History.DailyExtremes
+
+    var above = true
+    var tip: CGFloat = 166
+    private let blue = Color(red: 0.04, green: 0.36, blue: 0.79)
+    private let red = Color(red: 0.8, green: 0.18, blue: 0.21)
+    private let ink = Color(red: 0.065, green: 0.10, blue: 0.19)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(name).font(.system(size: 22, weight: .heavy, design: .rounded)).italic().frame(maxWidth: 230, alignment: .leading).lineLimit(1)
+                Spacer()
+                Text(L.t("Hoy")).font(.headline).foregroundStyle(.secondary)
+            }
+            Divider()
+            if values.temperature == nil && values.humidity == nil {
+                Text(L.t("todavía no hay datos")).foregroundStyle(.secondary)
+            } else {
+                Grid(alignment: .leading, horizontalSpacing: 22, verticalSpacing: 10) {
+                    GridRow {
+                        Color.clear.frame(width: 1, height: 1)
+                        Text("↓ " + L.t("Mínima")).foregroundStyle(blue)
+                        Text("↑ " + L.t("Máxima")).foregroundStyle(red)
+                    }.font(.headline)
+                    metric("thermometer.medium", ink, "Temperatura", values.temperature, " °C")
+                    metric("drop.fill", ink, "Humedad", values.humidity, " %")
+                }
+            }
+        }
+        .foregroundStyle(ink)
+        .environment(\.colorScheme, .light)
+        .padding(.horizontal, 25)
+        .padding(.top, above ? 16 : 41)
+        .padding(.bottom, above ? 44 : 19)
+        .fixedSize()
+        .background(SpeechBubble(tip: tip).fill(Color(red: 0.97, green: 0.982, blue: 1))
+            .scaleEffect(x: 1, y: above ? 1 : -1))
+        .overlay(SpeechBubble(tip: tip).stroke(ink, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+            .scaleEffect(x: 1, y: above ? 1 : -1))
+        .padding(2)
+    }
+
+    private func metric(_ icon: String, _ color: Color, _ title: String,
+                        _ range: History.Extremes?, _ unit: String) -> some View {
+        GridRow {
+            HStack(spacing: 5) {
+                Image(systemName: icon).foregroundStyle(color).frame(width: 14)
+                Text(L.t(title)).font(.system(size: 14, weight: .semibold, design: .rounded)).fixedSize()
+            }
+            reading(range?.low, unit, blue)
+            reading(range?.high, unit, red)
+        }
+    }
+
+    private func reading(_ sample: History.Sample?, _ unit: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let sample {
+                Text((unit == " %" && sample.value.rounded() == sample.value ? String(Int(sample.value)) : number(sample.value)) + unit)
+                    .font(.system(size: 18, weight: .bold, design: .rounded)).foregroundStyle(color)
+                let time = Calendar.current.dateComponents([.hour, .minute], from: sample.date)
+                Text(String(format: "%02d:%02d", time.hour ?? 0, time.minute ?? 0))
+                    .font(.caption).foregroundStyle(.secondary)
+            } else { Text("—").foregroundStyle(.secondary) }
+        }.monospacedDigit()
+    }
+}
+
+private struct RoomAnchor: NSViewRepresentable {
+    let view: NSView
+    func makeNSView(context: Context) -> NSView { view }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
+
+private struct RoomHover: ViewModifier {
+    let room: Room
+    let history: History
+    @State private var anchor = NSView()
+    @State private var hovering = false
+    @State private var panel: NSPanel?
+    @Environment(\.accessibilityReduceMotion) private var reduced
+
+    func body(content: Content) -> some View {
+        content.background(RoomAnchor(view: anchor).frame(maxWidth: .infinity, maxHeight: .infinity).allowsHitTesting(false)).onHover { inside in
+            hovering = inside
+            if !inside { hide() }
+        }
+        .task(id: hovering) {
+            guard hovering else { return }
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            guard hovering, !Task.isCancelled, NSApp.isActive, NSApp.modalWindow == nil,
+                  NSApp.keyWindow?.attachedSheet == nil else { return }
+            show()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in hide() }
+        .onReceive(NotificationCenter.default.publisher(for: NSMenu.didBeginTrackingNotification)) { _ in hide() }
+        .onDisappear { hovering = false; hide() }
+    }
+
+    private func hide() {
+        panel?.orderOut(nil)
+        panel = nil
+    }
+
+    private func show() {
+        guard let parent = anchor.window, let screen = parent.screen else { return }
+        let card = parent.convertToScreen(anchor.convert(anchor.bounds, to: nil))
+        guard card.contains(NSEvent.mouseLocation) else { return }
+        let bounds = screen.visibleFrame.insetBy(dx: 6, dy: 6)
+        var bubble = RoomExtremes(name: room.name, values: history.dailyExtremes(room.id, on: Date()))
+        let host = NSHostingView(rootView: bubble)
+        let size = host.fittingSize
+        let x = min(max(bounds.minX, card.midX - size.width / 2), bounds.maxX - size.width)
+        bubble.above = card.maxY + size.height + 5 <= bounds.maxY
+        bubble.tip = card.midX - x - 2
+        host.rootView = bubble
+        let y = bubble.above ? card.maxY + 5 : max(bounds.minY, card.minY - size.height - 5)
+        let window = NSPanel(contentRect: NSRect(origin: NSPoint(x: x, y: y), size: size),
+                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        window.contentView = host
+        window.backgroundColor = .clear
+        window.isOpaque = false
+        window.hasShadow = true
+        window.ignoresMouseEvents = true
+        window.hidesOnDeactivate = true
+        window.level = .popUpMenu
+        window.alphaValue = reduced ? 1 : 0
+        panel = window
+        window.orderFront(nil)
+        if !reduced {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.13
+                window.animator().alphaValue = 1
+            }
+        }
+    }
+}
+
 struct ContentView: View {
     @EnvironmentObject var monitor: Monitor
     @AppStorage("idioma") private var language = L.code
@@ -233,6 +398,7 @@ struct ContentView: View {
             }
             Battery(level: room.battery, low: room.low, online: room.online)
         }
+        .modifier(RoomHover(room: room, history: monitor.history))
         .onTapGesture { selection = Selection(id: room.id, period: .day) }
         .contextMenu { periodMenu(room.id) }
     }
@@ -321,40 +487,56 @@ struct DetailView: View {
             .map { Point(date: $0.0, value: $0.1) }
         let limit = monitor.rules.limit(.battery)
         return VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Label(L.t("Batería"), systemImage: "battery.75percent").font(.headline)
-                if let level = samples.last?.1 {
-                    Text("\(Int(level)) %").bold().foregroundStyle(level <= Double(limit) ? Color.red : .green)
-                }
-                Spacer()
-                if let date = stats.replacement {
-                    Text(L.t("Posible cambio de pilas") + " · " + date.formatted(date: .abbreviated, time: .omitted))
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            if points.isEmpty {
-                Text(L.t("todavía no hay datos")).foregroundStyle(.secondary).frame(height: 90)
-            } else {
-                Chart {
-                    ForEach(points) { point in
-                        LineMark(x: .value("t", point.date), y: .value("%", point.value))
-                            .interpolationMethod(.stepEnd).foregroundStyle(.green)
-                        if points.count == 1 || point.date == points.last?.date {
-                            PointMark(x: .value("t", point.date), y: .value("%", point.value)).foregroundStyle(.green)
-                        }
-                    }
-                    RuleMark(y: .value("%", limit)).foregroundStyle(.red.opacity(0.75))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                }.chartXScale(domain: selection.period.since...Date())
-                .chartYScale(domain: 0...100).frame(height: 100)
-            }
-            HStack {
-                Text(L.t("Consumo") + " (pp) · 7 d  " + (stats.week.map(String.init) ?? "—") + "    30 d  " + (stats.month.map(String.init) ?? "—"))
-                    .help(L.t("puntos porcentuales"))
-                Spacer()
-                Text(L.t("Autonomía estimada") + " · " + (stats.days.map { "≈ \($0) d" } ?? L.t("Se necesitan más lecturas")))
-            }.font(.caption).foregroundStyle(.secondary)
+            batteryHeader(level: samples.last?.1, limit: limit, replacement: stats.replacement)
+            batteryPlot(points: points, limit: limit)
+            batterySummary(stats)
         }
+    }
+
+    private func batteryHeader(level: Double?, limit: Int, replacement: Date?) -> some View {
+        HStack {
+            Label(L.t("Batería"), systemImage: "battery.75percent").font(.headline)
+            if let level {
+                Text("\(Int(level)) %").bold().foregroundStyle(level <= Double(limit) ? Color.red : .green)
+            }
+            Spacer()
+            if let date = replacement {
+                Text(L.t("Posible cambio de pilas") + " · " + date.formatted(date: .abbreviated, time: .omitted))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder private func batteryPlot(points: [Point], limit: Int) -> some View {
+        if points.isEmpty {
+            Text(L.t("todavía no hay datos")).foregroundStyle(.secondary).frame(height: 90)
+        } else {
+            Chart {
+                ForEach(points) { point in
+                    LineMark(x: .value("t", point.date), y: .value("%", point.value))
+                        .interpolationMethod(.stepEnd).foregroundStyle(.green)
+                    if points.count == 1 || point.date == points.last?.date {
+                        PointMark(x: .value("t", point.date), y: .value("%", point.value)).foregroundStyle(.green)
+                    }
+                }
+                RuleMark(y: .value("%", Double(limit))).foregroundStyle(.red.opacity(0.75))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            }.chartXScale(domain: selection.period.since...Date())
+            .chartYScale(domain: 0.0...100.0).frame(height: 100)
+        }
+    }
+
+    private func batterySummary(_ stats: BatteryStats) -> some View {
+        let week = stats.week.map { String($0) } ?? "—"
+        let month = stats.month.map { String($0) } ?? "—"
+        let remaining = stats.days.map { "≈ \($0) d" } ?? L.t("Se necesitan más lecturas")
+        let usage = L.t("Consumo") + " (pp) · 7 d  \(week)    30 d  \(month)"
+        let estimate = L.t("Autonomía estimada") + " · " + remaining
+        return HStack {
+            Text(usage).help(L.t("puntos porcentuales"))
+            Spacer()
+            Text(estimate)
+        }.font(.caption).foregroundStyle(.secondary)
     }
 
     @ViewBuilder private var activations: some View {

@@ -6,7 +6,7 @@
 <p align="center">Consulta la temperatura de cada habitación, comprueba si quedó una ventana abierta y revisa tus sensores SmartLife desde el Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descargar Búho para Mac</a></strong><br>
-  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Capturas de la app en español con datos de ejemplo. Pulsa una imagen para ampliarla.</sub></p>
 
-## [Novedades de Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
+## [Novedades de Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
 
-**Gráfica de batería y estimación de autonomía por habitación.** Abre una habitación para ver la batería junto a la temperatura y la humedad. La línea roja indica el umbral de batería baja. Búho muestra el consumo a 7 y 30 días cuando hay suficientes datos y señala posibles cambios de pilas.
+**Pasa el ratón sobre una habitación para ver las mínimas y máximas de hoy y sus horas.** El bocadillo muestra la temperatura y la humedad. Las mínimas aparecen en azul y las máximas en rojo. Si un valor se repite, se muestra la primera hora registrada.
 
-<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Gráfica de batería y estimación de autonomía por habitación. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Pasa el ratón sobre una habitación para ver las mínimas y máximas de hoy y sus horas. (ES)"></a></p>
 
 <details>
 <summary>Versiones anteriores</summary>
+
+**v26** &nbsp; Gráfica de batería y estimación de autonomía por habitación.
 
 **v25** &nbsp; El punto rojo desaparece al abrir el menú del búho. Las alertas siguen disponibles en el Centro de alertas. El punto vuelve cuando llega una alerta nueva.
 

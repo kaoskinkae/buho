@@ -6,7 +6,7 @@
 <p align="center">Comparez la température des pièces et vérifiez depuis votre Mac si une fenêtre est restée ouverte grâce à vos capteurs SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Télécharger Búho pour Mac</a></strong><br>
-  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Interface en espagnol avec des données fictives. Cliquez sur une image pour l’agrandir.</sub></p>
 
-## [Nouveautés de Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
+## [Nouveautés de Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
 
-**Courbe de batterie et autonomie estimée par pièce.** Ouvrez une pièce pour voir la pile, la température et l’humidité. Le trait rouge indique le seuil de pile faible. Búho affiche la consommation sur 7 et 30 jours dès que les données le permettent et signale les remplacements possibles.
+**Survolez une pièce pour voir les minima et maxima du jour et leurs horaires.** La bulle affiche la température et l’humidité, avec les minima en bleu et les maxima en rouge. Si une valeur se répète, la première heure est affichée.
 
-<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Courbe de batterie et autonomie estimée par pièce. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Survolez une pièce pour voir les minima et maxima du jour et leurs horaires. (ES)"></a></p>
 
 <details>
 <summary>Versions précédentes</summary>
+
+**v26** &nbsp; Courbe de batterie et autonomie estimée par pièce.
 
 **v25** &nbsp; Le point rouge disparaît à l’ouverture du menu du hibou. Les alertes restent disponibles dans le centre des alertes. Le point revient à la prochaine alerte.
 
