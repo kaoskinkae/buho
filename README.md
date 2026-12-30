@@ -25,7 +25,7 @@
 
 **History** · Browse changes since v8 even offline. The installed version is marked.
 
-<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="History · Búho v23 (ES)"></a></p>
+<p align="center"><a href="Screenshots/updates.png"><img src="Screenshots/updates.png" width="460" alt="History · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Previous versions</summary>

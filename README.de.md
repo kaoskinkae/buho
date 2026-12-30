@@ -25,7 +25,7 @@
 
 **Verlauf** · Der Verlauf ab v8 ist auch offline verfügbar. Die installierte Version ist markiert.
 
-<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="Verlauf · Búho v23 (ES)"></a></p>
+<p align="center"><a href="Screenshots/updates.png"><img src="Screenshots/updates.png" width="460" alt="Verlauf · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Frühere Versionen</summary>

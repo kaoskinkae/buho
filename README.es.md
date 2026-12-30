@@ -25,7 +25,7 @@
 
 **Historial** · El historial desde la v8 está disponible incluso sin conexión. La versión instalada aparece marcada.
 
-<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="Historial · Búho v23 (ES)"></a></p>
+<p align="center"><a href="Screenshots/updates.png"><img src="Screenshots/updates.png" width="460" alt="Historial · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Versiones anteriores</summary>

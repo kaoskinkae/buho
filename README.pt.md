@@ -25,7 +25,7 @@
 
 **Histórico** · Consulte as alterações desde a v8 mesmo sem ligação. A versão instalada está assinalada.
 
-<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="Histórico · Búho v23 (ES)"></a></p>
+<p align="center"><a href="Screenshots/updates.png"><img src="Screenshots/updates.png" width="460" alt="Histórico · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Versões anteriores</summary>

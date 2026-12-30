@@ -25,7 +25,7 @@
 
 **Cronologia** · Consulta le modifiche dalla v8 anche offline. La versione installata è evidenziata.
 
-<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="Cronologia · Búho v23 (ES)"></a></p>
+<p align="center"><a href="Screenshots/updates.png"><img src="Screenshots/updates.png" width="460" alt="Cronologia · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Versioni precedenti</summary>
