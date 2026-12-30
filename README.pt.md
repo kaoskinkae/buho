@@ -6,7 +6,7 @@
 <p align="center">Compare as temperaturas das divisões e verifique no Mac se deixou uma janela aberta com os sensores SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descarregar Búho para Mac</a></strong><br>
-  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v23 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,16 +19,18 @@
 
 <p align="center"><sub>Capturas em espanhol com dados de exemplo. Selecione uma imagem para a ampliar.</sub></p>
 
-## [Novidades do Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+## [Novidades do Búho v23](https://github.com/kaoskinkae/buho/releases/tag/v23)
 
-**Dois batimentos de asas** · A coruja bate as asas duas vezes ao receber uma nova leitura da Tuya ou do Búho Link. Fica imóvel durante a espera, em caso de erro ou ao mostrar dados guardados.
+**Novidades** · Consulte as novidades antes de instalar e reveja as alterações anteriores.
 
-**Uma janela para as opções** · A engrenagem à esquerda de Búho Link é mais pequena e mantém a mesma área de clique. A janela reúne definições gerais, personalidade, ligações e alertas. Pode desativar a animação em **Personalidade da coruja**. O Búho também respeita «Reduzir movimento».
+**Histórico** · Consulte as alterações desde a v8 mesmo sem ligação. A versão instalada está assinalada.
 
-<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Pré-visualização das opções em espanhol"></a></p>
+<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="Histórico · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Versões anteriores</summary>
+
+**v22** &nbsp; Nova janela de opções e dois batimentos de asas a cada nova leitura.
 
 **v21** &nbsp; Abra as opções no painel clicando na engrenagem à esquerda de Búho Link.
 

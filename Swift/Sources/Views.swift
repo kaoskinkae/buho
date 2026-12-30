@@ -196,7 +196,7 @@ struct ContentView: View {
                 Text("🦉 " + L.t("Nueva versión disponible") + ": v\(version.number)")
                 Spacer()
                 if monitor.updating { ProgressView().controlSize(.small) }
-                Button(L.t("Instalar")) { monitor.install() }
+                Button(L.t("Novedades")) { BuboPanel.updates.show(UpdateView(monitor: monitor)) }
                     .buttonStyle(.borderedProminent)
                     .disabled(monitor.updating)
             }

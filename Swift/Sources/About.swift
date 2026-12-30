@@ -10,9 +10,8 @@ struct AppActions: View {
         }
         .disabled(monitor.updating)
         if let latest = monitor.newVersion {
-            Button(L.t("Instalar") + " v\(latest.number)") {
+            Button(L.t("Novedades") + " v\(latest.number)") {
                 BuboPanel.updates.show(UpdateView(monitor: monitor))
-                monitor.install()
             }
             .disabled(monitor.updating || monitor.checking)
         }
@@ -55,31 +54,70 @@ final class BuboPanel: NSPanel {
     override func cancelOperation(_ sender: Any?) { close() }
 }
 
-private struct UpdateView: View {
+struct UpdateView: View {
     @ObservedObject var monitor: Monitor
+    @State private var history = false
+    @State private var intermediate = [Int: String]()
+
+    private var entries: [Int: String] {
+        var items = Updates.history.mapValues { L.t($0) }
+        if let latest = monitor.newVersion {
+            items.merge(intermediate) { old, _ in old }
+            items[latest.number] = latest.notes
+        }
+        return items
+    }
 
     var body: some View {
-        VStack(spacing: 14) {
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 62, height: 62)
-            Text("Búho v\(Updates.version)").font(.title2.bold())
-            if monitor.updating || monitor.checking {
-                ProgressView().controlSize(.small)
-                Text(L.t(monitor.updating ? "Actualizando. La app se cierra y se abre sola." : "Buscando…"))
-            } else if monitor.checkFailed {
-                Text(L.t("No se pudo consultar GitHub.")).foregroundStyle(.orange)
-            } else if let latest = monitor.newVersion {
-                Text(L.t("Nueva versión disponible") + " · v\(latest.number)")
-                if let error = monitor.updateError { Text(error).foregroundStyle(.red) }
-            } else {
-                Text(L.t("Ya tienes la última versión."))
+        let items = entries
+        let newest = monitor.newVersion?.number ?? Updates.version
+        VStack(spacing: 16) {
+            HStack(spacing: 12) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 58, height: 58)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(L.t("Actualizaciones") + " · Búho v\(Updates.version)").font(.title2.bold())
+                    if monitor.updating || monitor.checking {
+                        Text(L.t(monitor.updating ? "Actualizando. La app se cierra y se abre sola." : "Buscando…"))
+                    } else if monitor.checkFailed {
+                        Text(L.t("No se pudo consultar GitHub.")).foregroundStyle(.orange)
+                    } else if let latest = monitor.newVersion {
+                        Text(L.t("Nueva versión disponible") + " · v\(latest.number)").foregroundStyle(.cyan)
+                    } else {
+                        Label(L.t("Ya tienes la última versión."), systemImage: "checkmark.circle.fill").foregroundStyle(.mint)
+                    }
+                }
+                Spacer()
+                if monitor.updating || monitor.checking { ProgressView().controlSize(.small) }
             }
+            Picker("", selection: $history) {
+                Text(L.t("Novedades")).tag(false)
+                Text(L.t("Historial")).tag(true)
+            }.labelsHidden().pickerStyle(.segmented)
+            ScrollView {
+                VStack(spacing: 10) {
+                    ForEach(history ? items.keys.sorted(by: >) : [newest], id: \.self) { number in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text("Búho v\(number)").font(.headline)
+                                Spacer()
+                                if number == Updates.version {
+                                    Text(L.t("Instalada")).font(.caption.bold()).foregroundStyle(.mint)
+                                }
+                            }
+                            Text(verbatim: items[number] ?? L.t("Sin notas de versión."))
+                                .lineSpacing(4).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                        }.padding(15).background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 13))
+                    }
+                }.padding(.trailing, 6)
+            }.id(history)
+            if let error = monitor.updateError { Text(error).foregroundStyle(.orange) }
             HStack {
+                Link(L.t("Ver en GitHub"), destination: URL(string: "https://github.com/kaoskinkae/buho/releases")!)
+                Spacer()
                 Button(L.t("Cerrar")) { BuboPanel.updates.close() }
                 if !monitor.checking && !monitor.updating {
                     if monitor.checkFailed {
-                        Button(L.t("Buscar actualizaciones…")) {
-                            Task { await monitor.checkUpdates(manual: true) }
-                        }
+                        Button(L.t("Buscar actualizaciones…")) { Task { await monitor.checkUpdates(manual: true) } }
                     } else if let latest = monitor.newVersion {
                         Button(L.t("Instalar") + " v\(latest.number)") { monitor.install() }
                             .buttonStyle(.borderedProminent)
@@ -87,8 +125,13 @@ private struct UpdateView: View {
                 }
             }
         }
-        .multilineTextAlignment(.center)
-        .padding(28).frame(width: 390)
+        .padding(22).padding(.top, 12).frame(width: 510, height: 490).background(PanelSky())
+        .task(id: newest) {
+            intermediate = [:]
+            if let notes = try? await Updates.intermediate(before: newest), !Task.isCancelled {
+                intermediate = notes
+            }
+        }
     }
 }
 

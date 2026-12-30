@@ -139,6 +139,7 @@ final class Monitor: ObservableObject {
                 notify("upd\(release.number)", true, L.t("Nueva versión disponible") + ": v\(release.number)")
             }
         } catch {
+            newVersion = nil
             checkFailed = true
         }
     }

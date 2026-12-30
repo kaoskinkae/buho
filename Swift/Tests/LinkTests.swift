@@ -141,6 +141,11 @@ private func checkReleases() throws {
     func release(_ assets: [[String: String]]) throws -> Data {
         try JSONSerialization.data(withJSONObject: ["tag_name": "v14", "assets": assets])
     }
+    let body = ["body": "### Español\n- **Historial**\n### English\n- [History](https://example.org)"]
+    precondition(Updates.notes(body, language: "es") == "• Historial")
+    precondition(Updates.notes(body, language: "fr") == "• History")
+    precondition(Updates.notes([:]) == L.t("Sin notas de versión."))
+    precondition(Set(8...23).isSubset(of: Updates.history.keys))
     let valid = try release([asset])
     let upgrade = try Updates.parse(valid, installed: 13)
     let current = try Updates.parse(valid, installed: 14)

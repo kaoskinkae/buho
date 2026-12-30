@@ -1,5 +1,9 @@
 # Changelog
 
+## v23 · Release notes and update history
+- Review release notes before installing from the menu or dashboard.
+- Browse the history from v8 in six languages, even offline. The installed version is marked.
+
 ## v22 · A new Options window and a signal for fresh readings
 - Open Options from the dashboard gear or the owl in the menu bar. General settings, owl behavior, connections and alerts now share one window in six languages.
 - The gear is now 20 points wide with a softer background. Its 44 × 40 point click area is unchanged.

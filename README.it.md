@@ -6,7 +6,7 @@
 <p align="center">Confronta le temperature delle stanze e controlla dal Mac se una finestra è rimasta aperta con i sensori SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Scarica Búho per Mac</a></strong><br>
-  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v23 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,16 +19,18 @@
 
 <p align="center"><sub>Schermate in spagnolo con dati di esempio. Seleziona un’immagine per ingrandirla.</sub></p>
 
-## [Novità di Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+## [Novità di Búho v23](https://github.com/kaoskinkae/buho/releases/tag/v23)
 
-**Due battiti d’ali** · Il gufo batte le ali due volte quando arriva una nuova lettura da Tuya o Búho Link. Rimane fermo durante l’attesa, in caso di errore o con dati salvati.
+**Novità** · Leggi le novità prima di installare e consulta le modifiche precedenti.
 
-**Una finestra per le opzioni** · L’ingranaggio a sinistra di Búho Link è più piccolo e conserva la stessa area cliccabile. Riunisce impostazioni generali, personalità, connessioni e avvisi. Puoi disattivare il battito d’ali in **Personalità del gufo**. Búho rispetta anche «Riduci movimento».
+**Cronologia** · Consulta le modifiche dalla v8 anche offline. La versione installata è evidenziata.
 
-<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Anteprima delle opzioni in spagnolo"></a></p>
+<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="Cronologia · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Versioni precedenti</summary>
+
+**v22** &nbsp; Nuova finestra delle opzioni e due battiti d’ali per ogni nuova lettura.
 
 **v21** &nbsp; Apri le opzioni dal pannello facendo clic sull’ingranaggio a sinistra di Búho Link.
 

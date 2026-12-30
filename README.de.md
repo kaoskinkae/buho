@@ -6,7 +6,7 @@
 <p align="center">Vergleiche die Raumtemperaturen und prüfe auf dem Mac mit deinen SmartLife-Sensoren, ob noch ein Fenster offen ist.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Búho für Mac laden</a></strong><br>
-  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v23 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,16 +19,18 @@
 
 <p align="center"><sub>Die Screenshots zeigen die spanische Oberfläche mit Beispieldaten. Zum Vergrößern anklicken.</sub></p>
 
-## [Neu in Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+## [Neu in Búho v23](https://github.com/kaoskinkae/buho/releases/tag/v23)
 
-**Zwei Flügelschläge** · Die Eule schlägt zweimal mit den Flügeln, wenn neue Messwerte von Tuya oder Búho Link eintreffen. Beim Warten, bei Fehlern und bei gespeicherten Werten bleibt sie ruhig.
+**Neuigkeiten** · Lies vor der Installation die Neuerungen und sieh dir frühere Änderungen an.
 
-**Ein Fenster für alle Optionen** · Das kleinere Zahnrad links neben Búho Link hat dieselbe Klickfläche. Es öffnet die allgemeinen Einstellungen, das Eulenverhalten, Verbindungen und Hinweise. Unter **Eulenverhalten** kannst du den Flügelschlag abschalten. Búho berücksichtigt auch „Bewegung reduzieren“.
+**Verlauf** · Der Verlauf ab v8 ist auch offline verfügbar. Die installierte Version ist markiert.
 
-<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Vorschau der Optionen auf Spanisch"></a></p>
+<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="Verlauf · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Frühere Versionen</summary>
+
+**v22** &nbsp; Neues Optionsfenster und zwei Flügelschläge bei neuen Messwerten.
 
 **v21** &nbsp; Öffne die Optionen im Dashboard über das Zahnrad links neben Búho Link.
 

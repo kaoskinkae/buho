@@ -6,7 +6,7 @@
 <p align="center">Compare rooms, check whether you left a window open and follow your SmartLife sensors from your Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Download Búho for Mac</a></strong><br>
-  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v23 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,16 +19,18 @@
 
 <p align="center"><sub>Screenshots show the Spanish interface with sample data. Select an image to enlarge it.</sub></p>
 
-## [What’s new in Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+## [What’s new in Búho v23](https://github.com/kaoskinkae/buho/releases/tag/v23)
 
-**Two quiet wingbeats** · The menu bar owl flaps twice when a fresh reading arrives from Tuya or Búho Link. It stays still while waiting, on errors and when loading saved readings. At night, its eyes stay closed unless an alert needs attention.
+**What’s new** · Read what’s new before installing and browse previous changes.
 
-**One Options window** · Click the smaller gear to the left of Búho Link. The click area stays the same. General settings, owl behavior, connections and alerts are grouped in one window. Turn off the animation under **Owl personality**. Búho also respects Reduce Motion.
+**History** · Browse changes since v8 even offline. The installed version is marked.
 
-<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Options preview in Spanish"></a></p>
+<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="History · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Previous versions</summary>
+
+**v22** &nbsp; New Options window and two wingbeats on fresh readings.
 
 **v21** &nbsp; Open Options directly from the dashboard using the gear to the left of Búho Link.
 

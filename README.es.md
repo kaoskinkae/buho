@@ -6,7 +6,7 @@
 <p align="center">Consulta la temperatura de cada habitación, comprueba si quedó una ventana abierta y revisa tus sensores SmartLife desde el Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descargar Búho para Mac</a></strong><br>
-  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v23 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,16 +19,18 @@
 
 <p align="center"><sub>Capturas de la app en español con datos de ejemplo. Pulsa una imagen para ampliarla.</sub></p>
 
-## [Novedades de Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+## [Novedades de Búho v23](https://github.com/kaoskinkae/buho/releases/tag/v23)
 
-**Dos aleteos al recibir datos** · El búho de la barra superior mueve las alas dos veces cuando llega una lectura nueva de Tuya o Búho Link. Se queda quieto durante la espera, si falla la consulta o si muestra datos guardados. De noche mantiene los ojos cerrados salvo que haya una alerta.
+**Novedades** · Consulta las novedades antes de instalar y revisa los cambios de las versiones anteriores.
 
-**Una ventana para todas las opciones** · Pulsa el engranaje a la izquierda de Búho Link. Es más pequeño y conserva la misma zona de clic. La ventana reúne los ajustes generales, la personalidad del búho, las conexiones y las alertas. Puedes desactivar **Aleteo al actualizar** en **Personalidad del búho**. También se respeta «Reducir movimiento» de macOS.
+**Historial** · El historial desde la v8 está disponible incluso sin conexión. La versión instalada aparece marcada.
 
-<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Vista previa de Opciones en español"></a></p>
+<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="Historial · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Versiones anteriores</summary>
+
+**v22** &nbsp; Nueva ventana de Opciones y dos aleteos al recibir una lectura nueva.
 
 **v21** &nbsp; Abre Opciones desde el panel pulsando el engranaje a la izquierda de Búho Link.
 

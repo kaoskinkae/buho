@@ -6,7 +6,7 @@
 <p align="center">Comparez la température des pièces et vérifiez depuis votre Mac si une fenêtre est restée ouverte grâce à vos capteurs SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Télécharger Búho pour Mac</a></strong><br>
-  <sub>v22 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v23 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,16 +19,18 @@
 
 <p align="center"><sub>Interface en espagnol avec des données fictives. Cliquez sur une image pour l’agrandir.</sub></p>
 
-## [Nouveautés de Búho v22](https://github.com/kaoskinkae/buho/releases/tag/v22)
+## [Nouveautés de Búho v23](https://github.com/kaoskinkae/buho/releases/tag/v23)
 
-**Deux battements d’ailes** · Le hibou bat des ailes à chaque nouvelle mesure de Tuya ou Búho Link. Il reste immobile pendant l’attente, en cas d’erreur ou lors du chargement des données en mémoire.
+**Nouveautés** · Consultez les nouveautés avant l’installation et les changements des versions précédentes.
 
-**Une fenêtre pour les options** · Cliquez sur la roue dentée à gauche de Búho Link. Plus petite, elle conserve sa zone de clic. Retrouvez les réglages généraux, les connexions et les alertes. Désactivez les battements dans **Personnalité du hibou**. Búho respecte aussi « Réduire les animations ».
+**Historique** · Consultez les changements depuis la v8 même hors ligne. La version installée est indiquée.
 
-<p align="center"><a href="Screenshots/options.png"><img src="Screenshots/options.png" width="460" alt="Aperçu des options en espagnol"></a></p>
+<p align="center"><a href="Screenshots/history.png"><img src="Screenshots/history.png" width="460" alt="Historique · Búho v23 (ES)"></a></p>
 
 <details>
 <summary>Versions précédentes</summary>
+
+**v22** &nbsp; Nouvelle fenêtre d’options et deux battements d’ailes à chaque nouvelle mesure.
 
 **v21** &nbsp; Ouvrez les options depuis le panneau en cliquant sur la roue dentée à gauche de Búho Link.
 
