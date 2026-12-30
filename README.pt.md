@@ -6,7 +6,7 @@
 <p align="center">Compare as temperaturas das divisões e verifique no Mac se deixou uma janela aberta com os sensores SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descarregar Búho para Mac</a></strong><br>
-  <sub>v25 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,12 +19,16 @@
 
 <p align="center"><sub>Capturas em espanhol com dados de exemplo. Selecione uma imagem para a ampliar.</sub></p>
 
-## [Novidades do Búho v25](https://github.com/kaoskinkae/buho/releases/tag/v25)
+## [Novidades do Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
 
-**O ponto vermelho desaparece ao abrir o menu da coruja.** Os alertas continuam disponíveis no centro de alertas. O ponto volta quando chega um novo alerta.
+**Gráfico da bateria e autonomia estimada por divisão.** Abra uma divisão para ver a bateria, a temperatura e a humidade. A linha vermelha indica o limite de bateria fraca. O Búho mostra o consumo em 7 e 30 dias quando há dados suficientes e assinala possíveis trocas de pilhas.
+
+<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Gráfico da bateria e autonomia estimada por divisão. (ES)"></a></p>
 
 <details>
 <summary>Versões anteriores</summary>
+
+**v25** &nbsp; O ponto vermelho desaparece ao abrir o menu da coruja. Os alertas continuam disponíveis no centro de alertas. O ponto volta quando chega um novo alerta.
 
 **v24** &nbsp; Os alertas aparecem primeiro e o ponto vermelho desaparece ao consultá-los. Procure atualizações em Opções.
 

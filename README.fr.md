@@ -6,7 +6,7 @@
 <p align="center">Comparez la température des pièces et vérifiez depuis votre Mac si une fenêtre est restée ouverte grâce à vos capteurs SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Télécharger Búho pour Mac</a></strong><br>
-  <sub>v25 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,12 +19,16 @@
 
 <p align="center"><sub>Interface en espagnol avec des données fictives. Cliquez sur une image pour l’agrandir.</sub></p>
 
-## [Nouveautés de Búho v25](https://github.com/kaoskinkae/buho/releases/tag/v25)
+## [Nouveautés de Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
 
-**Le point rouge disparaît à l’ouverture du menu du hibou.** Les alertes restent disponibles dans le centre des alertes. Le point revient à la prochaine alerte.
+**Courbe de batterie et autonomie estimée par pièce.** Ouvrez une pièce pour voir la pile, la température et l’humidité. Le trait rouge indique le seuil de pile faible. Búho affiche la consommation sur 7 et 30 jours dès que les données le permettent et signale les remplacements possibles.
+
+<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Courbe de batterie et autonomie estimée par pièce. (ES)"></a></p>
 
 <details>
 <summary>Versions précédentes</summary>
+
+**v25** &nbsp; Le point rouge disparaît à l’ouverture du menu du hibou. Les alertes restent disponibles dans le centre des alertes. Le point revient à la prochaine alerte.
 
 **v24** &nbsp; Les alertes apparaissent en premier et le point rouge disparaît à la consultation. Recherchez les mises à jour dans Options.
 

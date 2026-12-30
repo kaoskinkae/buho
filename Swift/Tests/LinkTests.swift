@@ -20,6 +20,33 @@ struct LinkTests {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             return History(folder: folder)
         }
+        let source = try db("cells"), target = try db("copy")
+        _ = target.linkIdentity()
+        let now = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1800014400)).addingTimeInterval(43200)
+        for i in 0...30 {
+            let time = Int64(now.timeIntervalSince1970 - Double(30 - i) * 86400) * 1000
+            source.battery("room", time, Double(60 - i))
+            source.battery("other", time, 90)
+            source.battery("room", time + 1, 101)
+        }
+        let cells = source.page(after: LinkCursor(), devices: ["room"])
+        precondition(cells.rows.isEmpty && cells.batteries?.count == 31)
+        precondition(target.merge(cells, from: "peer"))
+        var samples = target.batterySeries("room", since: 0, step: 3600000)
+        precondition(samples.count == 31 && target.batterySeries("other", since: 0, step: 1).isEmpty)
+        samples = samples.flatMap { [($0.0.addingTimeInterval(-3600), $0.1), $0] }
+        let stats = BatteryStats(samples, now: now)
+        precondition(stats.week == 7 && stats.month == 30 && stats.days == 30)
+        precondition(BatteryStats(Array(samples.suffix(4)), now: now).days == nil)
+        samples.append((now.addingTimeInterval(60), 99))
+        precondition(BatteryStats(samples, now: now.addingTimeInterval(60)).replacement == nil)
+        for offset in [86400.0, 172800.0] {
+            samples.append((now.addingTimeInterval(offset - 3600), 99))
+            samples.append((now.addingTimeInterval(offset), 99))
+        }
+        let reset = BatteryStats(samples, now: now.addingTimeInterval(172800))
+        precondition(reset.replacement != nil && reset.days == nil && reset.month == nil && reset.week == nil)
+        print("Battery history, room isolation, sync, estimates and replacement OK")
         try checkAlerts(try db("alerts"))
         try checkPersonality(try db("owl"), folder: root)
         let a = try db("a"), b = try db("b")
@@ -151,7 +178,7 @@ private func checkReleases() throws {
     precondition(Updates.notes(body, language: "es") == "• Historial")
     precondition(Updates.notes(body, language: "fr") == "• History")
     precondition(Updates.notes([:]) == L.t("Sin notas de versión."))
-    precondition(Set(8...25).isSubset(of: Updates.history.keys))
+    precondition(Set(8...26).isSubset(of: Updates.history.keys))
     let valid = try release([asset])
     let upgrade = try Updates.parse(valid, installed: 13)
     let current = try Updates.parse(valid, installed: 14)

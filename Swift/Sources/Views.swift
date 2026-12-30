@@ -281,6 +281,7 @@ struct DetailView: View {
                     .font(.title3)
                 line(L.t("Temperatura") + " (°C)", "t", .orange)
                 line(L.t("Humedad") + " (%)", "h", .blue)
+                batteryChart
             } else if let sensor {
                 Text(sensor.stateText).font(.title3)
                 activations
@@ -297,7 +298,7 @@ struct DetailView: View {
             .map { Point(date: $0.0, value: $0.1) }
         Text(title).font(.headline)
         if points.isEmpty {
-            Text(L.t("todavía no hay datos")).foregroundStyle(.secondary).frame(height: 130)
+            Text(L.t("todavía no hay datos")).foregroundStyle(.secondary).frame(height: 105)
         } else {
             Chart(points) { point in
                 LineMark(x: .value("t", point.date), y: .value(title, point.value)).foregroundStyle(color)
@@ -305,8 +306,54 @@ struct DetailView: View {
                     PointMark(x: .value("t", point.date), y: .value(title, point.value)).foregroundStyle(color)
                 }
             }
+            .chartXScale(domain: selection.period.since...Date())
             .chartYScale(domain: .automatic(includesZero: false))
-            .frame(height: 130)
+            .frame(height: 105)
+        }
+    }
+
+    private var batteryChart: some View {
+        let history = monitor.history
+        let now = Date()
+        let samples = history.batterySeries(selection.id, since: Int64(now.timeIntervalSince1970 - 32 * 86400) * 1000, step: 3600000)
+        let stats = BatteryStats(samples, now: now)
+        let points = history.batterySeries(selection.id, since: Int64(selection.period.since.timeIntervalSince1970 * 1000), step: selection.period.step)
+            .map { Point(date: $0.0, value: $0.1) }
+        let limit = monitor.rules.limit(.battery)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Label(L.t("Batería"), systemImage: "battery.75percent").font(.headline)
+                if let level = samples.last?.1 {
+                    Text("\(Int(level)) %").bold().foregroundStyle(level <= Double(limit) ? Color.red : .green)
+                }
+                Spacer()
+                if let date = stats.replacement {
+                    Text(L.t("Posible cambio de pilas") + " · " + date.formatted(date: .abbreviated, time: .omitted))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if points.isEmpty {
+                Text(L.t("todavía no hay datos")).foregroundStyle(.secondary).frame(height: 90)
+            } else {
+                Chart {
+                    ForEach(points) { point in
+                        LineMark(x: .value("t", point.date), y: .value("%", point.value))
+                            .interpolationMethod(.stepEnd).foregroundStyle(.green)
+                        if points.count == 1 || point.date == points.last?.date {
+                            PointMark(x: .value("t", point.date), y: .value("%", point.value)).foregroundStyle(.green)
+                        }
+                    }
+                    RuleMark(y: .value("%", limit)).foregroundStyle(.red.opacity(0.75))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                }.chartXScale(domain: selection.period.since...Date())
+                .chartYScale(domain: 0...100).frame(height: 100)
+            }
+            HStack {
+                Text(L.t("Consumo") + " (pp) · 7 d  " + (stats.week.map(String.init) ?? "—") + "    30 d  " + (stats.month.map(String.init) ?? "—"))
+                    .help(L.t("puntos porcentuales"))
+                Spacer()
+                Text(L.t("Autonomía estimada") + " · " + (stats.days.map { "≈ \($0) d" } ?? L.t("Se necesitan más lecturas")))
+            }.font(.caption).foregroundStyle(.secondary)
         }
     }
 

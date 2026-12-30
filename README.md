@@ -6,7 +6,7 @@
 <p align="center">Compare rooms, check whether you left a window open and follow your SmartLife sensors from your Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Download Búho for Mac</a></strong><br>
-  <sub>v25 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,12 +19,16 @@
 
 <p align="center"><sub>Screenshots show the Spanish interface with sample data. Select an image to enlarge it.</sub></p>
 
-## [What’s new in Búho v25](https://github.com/kaoskinkae/buho/releases/tag/v25)
+## [What’s new in Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
 
-**The red dot clears when you open the owl menu.** Alerts remain in Alert Center. The dot returns when a new alert arrives.
+**Battery chart and runtime estimate for each room.** Open a room to see battery level alongside temperature and humidity. The red line shows the low battery threshold. Búho reports 7-day and 30-day usage when enough data is available and flags possible battery replacements.
+
+<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Battery chart and runtime estimate for each room. (ES)"></a></p>
 
 <details>
 <summary>Previous versions</summary>
+
+**v25** &nbsp; The red dot clears when you open the owl menu. Alerts remain in Alert Center. The dot returns when a new alert arrives.
 
 **v24** &nbsp; Alerts open first and the red dot clears when you view them. Check for updates in Options.
 

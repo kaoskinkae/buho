@@ -6,7 +6,7 @@
 <p align="center">Vergleiche die Raumtemperaturen und prüfe auf dem Mac mit deinen SmartLife-Sensoren, ob noch ein Fenster offen ist.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Búho für Mac laden</a></strong><br>
-  <sub>v25 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,12 +19,16 @@
 
 <p align="center"><sub>Die Screenshots zeigen die spanische Oberfläche mit Beispieldaten. Zum Vergrößern anklicken.</sub></p>
 
-## [Neu in Búho v25](https://github.com/kaoskinkae/buho/releases/tag/v25)
+## [Neu in Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
 
-**Beim Öffnen des Eulenmenüs verschwindet der rote Punkt.** Die Meldungen bleiben in der Warnzentrale verfügbar. Bei einer neuen Warnung erscheint der Punkt wieder.
+**Batterieverlauf und geschätzte Laufzeit pro Raum.** Öffne einen Raum, um Batteriestand, Temperatur und Luftfeuchtigkeit zu sehen. Die rote Linie markiert die Warnschwelle. Búho zeigt bei ausreichenden Daten den Verbrauch über 7 und 30 Tage an und weist auf mögliche Batteriewechsel hin.
+
+<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Batterieverlauf und geschätzte Laufzeit pro Raum. (ES)"></a></p>
 
 <details>
 <summary>Frühere Versionen</summary>
+
+**v25** &nbsp; Beim Öffnen des Eulenmenüs verschwindet der rote Punkt. Die Meldungen bleiben in der Warnzentrale verfügbar. Bei einer neuen Warnung erscheint der Punkt wieder.
 
 **v24** &nbsp; Warnungen erscheinen zuerst. Beim Lesen verschwindet der rote Punkt. Unter Optionen kannst du nach Updates suchen.
 

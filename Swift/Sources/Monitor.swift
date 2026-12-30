@@ -138,6 +138,7 @@ final class Monitor: ObservableObject {
     private let humidityCodes = ["va_humidity", "humidity_value"]
     private let contactCodes = ["doorcontact_state", "contact_state", "door_contact_state"]
     private let waterCodes = ["watersensor_state", "water_sensor_state", "waterleak_state"]
+    private let batteryCodes = ["battery_percentage", "va_battery", "battery"]
     private let motionCodes = ["pir", "shock_state"]
 
     @Published private(set) var checking = false
@@ -359,6 +360,8 @@ final class Monitor: ObservableObject {
                     history.event(id, time + 1, false)
                 } else if (contactCodes + waterCodes + motionCodes).contains(code) {
                     history.event(id, time, isActive(value))
+                } else if batteryCodes.contains(code), let level = Double(value) {
+                    history.battery(id, time, level)
                 } else if temperatureCodes.contains(code), let number = Double(value) {
                     history.reading(id, time, "t", number / temperatureScale)
                 } else if humidityCodes.contains(code), let number = Double(value) {
@@ -406,7 +409,10 @@ final class Monitor: ObservableObject {
 
             var battery: Int?
             var low = false
-            if let percent = ["battery_percentage", "va_battery", "battery"].lazy.compactMap({ values[$0] as? NSNumber }).first {
+            let measured = batteryCodes.lazy.compactMap { Double(self.text(values[$0])) }
+                .first { (0...100).contains($0) && $0.rounded() == $0 }
+            if let level = measured {
+                let percent = NSNumber(value: level)
                 battery = percent.intValue
                 low = percent.intValue <= 20
             } else if let level = values["battery_state"] as? String {
@@ -432,6 +438,7 @@ final class Monitor: ObservableObject {
                 let damp = humidityCodes.lazy.compactMap { values[$0] as? NSNumber }.first
                     .map { self.humidity($0.doubleValue) }
                 if online {
+                    if let measured { history.battery(id, now, measured) }
                     history.reading(id, now, "t", temperature)
                     if let damp { history.reading(id, now, "h", damp) }
                 }

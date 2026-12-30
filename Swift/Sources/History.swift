@@ -43,6 +43,20 @@ final class History {
         run("insert or ignore into lect values(?,?,?,?)", [id, time, field, value])
     }
 
+    func battery(_ id: String, _ time: Int64, _ value: Double) {
+        guard (0...100).contains(value), value.rounded() == value else { return }
+        reading(id, time, "b", value)
+    }
+
+    // SQLite returns the value from the row with the latest timestamp in each bucket.
+    func batterySeries(_ id: String, since: Int64, step: Int64) -> [(Date, Double)] {
+        run("select max(ts),v from lect where id=? and campo='b' and ts>=? group by ts/? order by 1",
+            [id, since, step]).compactMap { row in
+            guard let time = row[0], let value = row[1] else { return nil }
+            return (Date(timeIntervalSince1970: time / 1000), value)
+        }
+    }
+
     func temperatureRange(_ id: String, on date: Date) -> (Double, Double)? {
         guard let day = Calendar.current.dateInterval(of: .day, for: date),
               let row = run("select min(v),max(v) from lect where id=? and campo='t' and ts>=? and ts<?",
@@ -107,6 +121,52 @@ final class History {
     }
 }
 
+struct BatteryStats {
+    var week: Int?
+    var month: Int?
+    var days: Int?
+    var replacement: Date?
+
+    init(_ samples: [(Date, Double)], now: Date = Date()) {
+        let day = 86400.0
+        let calendar = Calendar.current
+        guard let latest = samples.last, now.timeIntervalSince(latest.0) <= day else { return }
+        // A single low or high report can be a transient voltage reading.
+        let groups = Dictionary(grouping: samples) { calendar.startOfDay(for: $0.0) }
+        let daily: [(Date, Double)] = groups.keys.sorted().compactMap { date in
+            guard let group = groups[date], group.count >= 2 else { return nil }
+            let values = group.map { $0.1 }.sorted()
+            return (date, (values[(values.count - 1) / 2] + values[values.count / 2]) / 2)
+        }
+        guard let last = daily.last, now.timeIntervalSince(last.0) < 2 * day else { return }
+        var start = 0
+        for i in daily.indices.dropFirst() {
+            let previous = daily[i - 1].1
+            if daily[i].1 >= 80 && daily[i].1 - previous >= 20 {
+                start = i
+                if i + 1 < daily.count && daily[i + 1].1 >= 80 && daily[i + 1].1 - previous >= 15 {
+                    replacement = daily[i].0
+                }
+            }
+        }
+        let cycle = daily[start...]
+        func loss(_ n: Int) -> Int? {
+            guard let target = calendar.date(byAdding: .day, value: -n, to: last.0) else { return nil }
+            guard let old = cycle.last(where: { $0.0 <= target }),
+                  target.timeIntervalSince(old.0) <= day, old.1 >= last.1 else { return nil }
+            return Int((old.1 - last.1).rounded())
+        }
+        week = loss(7)
+        month = loss(30)
+        let recent = cycle.filter { last.0.timeIntervalSince($0.0) <= 31 * day }
+        guard let first = recent.first, first.1 - last.1 >= 3,
+              recent.count >= 5 else { return }
+        let span = Double(calendar.dateComponents([.day], from: first.0, to: last.0).day ?? 0)
+        guard span >= 7 else { return }
+        days = Int((last.1 * span / (first.1 - last.1)).rounded())
+    }
+}
+
 struct LinkCursor: Codable, Equatable {
     var readings: Int64 = 0
     var events: Int64 = 0
@@ -122,6 +182,8 @@ struct LinkRow: Codable {
 struct LinkBatch: Codable {
     var cursor: LinkCursor
     var rows: [LinkRow] = []
+    // Older Macs ignore this optional field and still import climate readings.
+    var batteries: [LinkRow]?
     var more = false
 }
 
@@ -164,8 +226,12 @@ extension History {
                 guard let raw = sqlite3_column_text(stmt, 1), let field = sqlite3_column_text(stmt, 3) else { continue }
                 let id = String(cString: raw)
                 guard devices.contains(id) else { continue }
-                batch.rows.append(LinkRow(id: id, time: sqlite3_column_int64(stmt, 2),
-                                          field: String(cString: field), value: sqlite3_column_double(stmt, 4)))
+                let row = LinkRow(id: id, time: sqlite3_column_int64(stmt, 2),
+                                  field: String(cString: field), value: sqlite3_column_double(stmt, 4))
+                if row.field == "b" {
+                    if batch.batteries == nil { batch.batteries = [] }
+                    batch.batteries?.append(row)
+                } else { batch.rows.append(row) }
             }
             if count == 512 { batch.more = true }
         }
@@ -173,9 +239,15 @@ extension History {
     }
 
     func merge(_ batch: LinkBatch, from peer: String) -> Bool {
-        guard batch.rows.count <= 1024, sqlite3_exec(db, "begin immediate", nil, nil, nil) == SQLITE_OK else { return false }
+        guard batch.rows.count + (batch.batteries?.count ?? 0) <= 1024, sqlite3_exec(db, "begin immediate", nil, nil, nil) == SQLITE_OK else { return false }
         var committed = false
         defer { if !committed { run("rollback") } }
+        for row in batch.batteries ?? [] {
+            guard row.field == "b", row.time > 0, row.id.utf8.count <= 256,
+                  (0...100).contains(row.value), row.value.rounded() == row.value else { return false }
+            battery(row.id, row.time, row.value)
+            guard sqlite3_errcode(db) == SQLITE_OK else { return false }
+        }
         for row in batch.rows {
             guard row.time > 0, row.id.utf8.count <= 256, row.value.isFinite else { return false }
             switch row.field {

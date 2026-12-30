@@ -6,7 +6,7 @@
 <p align="center">Consulta la temperatura de cada habitación, comprueba si quedó una ventana abierta y revisa tus sensores SmartLife desde el Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descargar Búho para Mac</a></strong><br>
-  <sub>v25 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v26 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,12 +19,16 @@
 
 <p align="center"><sub>Capturas de la app en español con datos de ejemplo. Pulsa una imagen para ampliarla.</sub></p>
 
-## [Novedades de Búho v25](https://github.com/kaoskinkae/buho/releases/tag/v25)
+## [Novedades de Búho v26](https://github.com/kaoskinkae/buho/releases/tag/v26)
 
-**El punto rojo desaparece al abrir el menú del búho.** Las alertas siguen disponibles en el Centro de alertas. El punto vuelve cuando llega una alerta nueva.
+**Gráfica de batería y estimación de autonomía por habitación.** Abre una habitación para ver la batería junto a la temperatura y la humedad. La línea roja indica el umbral de batería baja. Búho muestra el consumo a 7 y 30 días cuando hay suficientes datos y señala posibles cambios de pilas.
+
+<p align="center"><a href="Screenshots/battery26.png"><img src="Screenshots/battery26.png" width="600" alt="Gráfica de batería y estimación de autonomía por habitación. (ES)"></a></p>
 
 <details>
 <summary>Versiones anteriores</summary>
+
+**v25** &nbsp; El punto rojo desaparece al abrir el menú del búho. Las alertas siguen disponibles en el Centro de alertas. El punto vuelve cuando llega una alerta nueva.
 
 **v24** &nbsp; Las alertas aparecen primero y el punto rojo desaparece al consultarlas. Busca actualizaciones desde Opciones.
 

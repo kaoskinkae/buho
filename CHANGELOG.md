@@ -1,5 +1,10 @@
 # Changelog
 
+## v26 · Battery history by room
+- View battery levels alongside temperature and humidity, with a red line at the configured low battery threshold.
+- Track 7-day and 30-day consumption in percentage points. Daily medians help estimate remaining life and identify possible battery replacements.
+- Import available battery readings from Tuya and share them through Búho Link.
+
 ## v25 · Clear the red dot from the menu bar
 - Opening the owl menu marks alerts as read. Active alerts and session history remain available, and new alerts bring the dot back.
 
