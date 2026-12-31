@@ -195,7 +195,7 @@ private func checkReleases() throws {
     precondition(Updates.notes(body, language: "es") == "• Historial")
     precondition(Updates.notes(body, language: "fr") == "• History")
     precondition(Updates.notes([:]) == L.t("Sin notas de versión."))
-    precondition(Set(8...27).isSubset(of: Updates.history.keys))
+    precondition(Set(8...28).isSubset(of: Updates.history.keys))
     let valid = try release([asset])
     let upgrade = try Updates.parse(valid, installed: 13)
     let current = try Updates.parse(valid, installed: 14)

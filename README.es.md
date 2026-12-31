@@ -6,7 +6,7 @@
 <p align="center">Consulta la temperatura de cada habitación, comprueba si quedó una ventana abierta y revisa tus sensores SmartLife desde el Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descargar Búho para Mac</a></strong><br>
-  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Capturas de la app en español con datos de ejemplo. Pulsa una imagen para ampliarla.</sub></p>
 
-## [Novedades de Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
+## [Novedades de Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
 
-**Pasa el ratón sobre una habitación para ver las mínimas y máximas de hoy y sus horas.** El bocadillo muestra la temperatura y la humedad. Las mínimas aparecen en azul y las máximas en rojo. Si un valor se repite, se muestra la primera hora registrada.
+**Bocadillos más pequeños y aviso compacto cuando Búho está al día.** Consulta las mínimas y máximas de cada habitación con sus horas en una ficha más pequeña. Desde «¡Estás al día!» puedes abrir el historial. Si hay una actualización, verás las novedades antes de instalarla.
 
-<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Pasa el ratón sobre una habitación para ver las mínimas y máximas de hoy y sus horas. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Bocadillos más pequeños y aviso compacto cuando Búho está al día. (ES)"></a></p>
 
 <details>
 <summary>Versiones anteriores</summary>
+
+**v27** &nbsp; Pasa el ratón sobre una habitación para ver las mínimas y máximas de hoy y sus horas.
 
 **v26** &nbsp; Gráfica de batería y estimación de autonomía por habitación.
 

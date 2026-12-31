@@ -1,5 +1,9 @@
 # Changelog
 
+## v28 · Smaller room bubbles and update notices
+- Daily highs and lows take less space while timestamps keep their original font size.
+- A compact macOS alert confirms when Búho is up to date and offers direct access to version history. Available updates still show release notes before installation.
+
 ## v27 · Daily lows and highs at a glance
 - Hover over a room for half a second to see today’s temperature and humidity extremes and their first recorded times.
 - Split the battery chart into smaller views to address a compiler timeout in Xcode 16.4.

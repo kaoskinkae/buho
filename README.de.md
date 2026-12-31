@@ -6,7 +6,7 @@
 <p align="center">Vergleiche die Raumtemperaturen und prüfe auf dem Mac mit deinen SmartLife-Sensoren, ob noch ein Fenster offen ist.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Búho für Mac laden</a></strong><br>
-  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Die Screenshots zeigen die spanische Oberfläche mit Beispieldaten. Zum Vergrößern anklicken.</sub></p>
 
-## [Neu in Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
+## [Neu in Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
 
-**Fahre über einen Raum, um die heutigen Tiefst- und Höchstwerte mit Uhrzeit zu sehen.** Die Sprechblase zeigt Temperatur und Luftfeuchtigkeit mit Tiefstwerten in Blau und Höchstwerten in Rot. Bei gleichen Werten erscheint die erste Uhrzeit.
+**Kleinere Sprechblasen und ein kompakter Hinweis, wenn Búho aktuell ist.** Die kleinere Sprechblase zeigt Tiefst- und Höchstwerte mit Uhrzeit. Der Update-Hinweis bietet Zugriff auf den Versionsverlauf. Vor der Installation kannst du die Neuerungen lesen.
 
-<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Fahre über einen Raum, um die heutigen Tiefst- und Höchstwerte mit Uhrzeit zu sehen. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Kleinere Sprechblasen und ein kompakter Hinweis, wenn Búho aktuell ist. (ES)"></a></p>
 
 <details>
 <summary>Frühere Versionen</summary>
+
+**v27** &nbsp; Fahre über einen Raum, um die heutigen Tiefst- und Höchstwerte mit Uhrzeit zu sehen.
 
 **v26** &nbsp; Batterieverlauf und geschätzte Laufzeit pro Raum.
 

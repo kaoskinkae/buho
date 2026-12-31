@@ -6,7 +6,7 @@
 <p align="center">Comparez la température des pièces et vérifiez depuis votre Mac si une fenêtre est restée ouverte grâce à vos capteurs SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Télécharger Búho pour Mac</a></strong><br>
-  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Interface en espagnol avec des données fictives. Cliquez sur une image pour l’agrandir.</sub></p>
 
-## [Nouveautés de Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
+## [Nouveautés de Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
 
-**Survolez une pièce pour voir les minima et maxima du jour et leurs horaires.** La bulle affiche la température et l’humidité, avec les minima en bleu et les maxima en rouge. Si une valeur se répète, la première heure est affichée.
+**Bulles plus petites et message compact quand Búho est à jour.** Consultez les minima et maxima avec leurs horaires dans une bulle plus petite. Ouvrez l’historique depuis le message de mise à jour et consultez les nouveautés avant l’installation.
 
-<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Survolez une pièce pour voir les minima et maxima du jour et leurs horaires. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Bulles plus petites et message compact quand Búho est à jour. (ES)"></a></p>
 
 <details>
 <summary>Versions précédentes</summary>
+
+**v27** &nbsp; Survolez une pièce pour voir les minima et maxima du jour et leurs horaires.
 
 **v26** &nbsp; Courbe de batterie et autonomie estimée par pièce.
 

@@ -6,7 +6,7 @@
 <p align="center">Confronta le temperature delle stanze e controlla dal Mac se una finestra è rimasta aperta con i sensori SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Scarica Búho per Mac</a></strong><br>
-  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Schermate in spagnolo con dati di esempio. Seleziona un’immagine per ingrandirla.</sub></p>
 
-## [Novità di Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
+## [Novità di Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
 
-**Passa il mouse su una stanza per vedere le minime e le massime di oggi con gli orari.** Il fumetto mostra temperatura e umidità, con le minime in blu e le massime in rosso. Per i valori ripetuti mostra l’ora della prima rilevazione.
+**Fumetti più piccoli e avviso compatto quando Búho è aggiornato.** Consulta le minime e le massime con gli orari in un fumetto più piccolo. Apri la cronologia dall’avviso di aggiornamento e leggi le novità prima di installare una nuova versione.
 
-<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Passa il mouse su una stanza per vedere le minime e le massime di oggi con gli orari. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Fumetti più piccoli e avviso compatto quando Búho è aggiornato. (ES)"></a></p>
 
 <details>
 <summary>Versioni precedenti</summary>
+
+**v27** &nbsp; Passa il mouse su una stanza per vedere le minime e le massime di oggi con gli orari.
 
 **v26** &nbsp; Grafico della batteria e autonomia stimata per stanza.
 

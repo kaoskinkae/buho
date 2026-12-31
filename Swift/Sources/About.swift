@@ -27,8 +27,40 @@ final class BuboPanel: NSPanel {
     static let updates = BuboPanel()
 
     static func checkUpdates(_ monitor: Monitor) {
-        updates.show(UpdateView(monitor: monitor))
-        Task { await monitor.checkUpdates(manual: true) }
+        guard !monitor.updating else {
+            updates.show(UpdateView(monitor: monitor))
+            return
+        }
+        let progress = HStack(spacing: 12) {
+            ProgressView().controlSize(.small)
+            Text(L.t("Buscando…"))
+        }.padding(24).padding(.top, 12).frame(minWidth: 240)
+        updates.show(progress)
+        let activeView = updates.contentView
+        Task {
+            if monitor.checking {
+                while monitor.checking {
+                    try await Task.sleep(for: .milliseconds(100))
+                }
+            } else {
+                await monitor.checkUpdates(manual: true)
+            }
+            guard updates.isVisible, updates.contentView === activeView else { return }
+            updates.close()
+            if monitor.checkFailed || monitor.newVersion != nil {
+                updates.show(UpdateView(monitor: monitor))
+                return
+            }
+            let alert = NSAlert()
+            alert.icon = NSApp.applicationIconImage
+            alert.messageText = L.t("¡Estás al día!")
+            alert.informativeText = "Búho v\(Updates.version) " + L.t("es la versión más reciente disponible.")
+            alert.addButton(withTitle: L.t("Aceptar"))
+            alert.addButton(withTitle: L.t("Historial"))
+            if alert.runModal() == .alertSecondButtonReturn {
+                updates.show(UpdateView(monitor: monitor, showHistory: true))
+            }
+        }
     }
 
     private convenience init() {
@@ -62,6 +94,11 @@ struct UpdateView: View {
     @ObservedObject var monitor: Monitor
     @State private var history = false
     @State private var intermediate = [Int: String]()
+
+    init(monitor: Monitor, showHistory: Bool = false) {
+        self.monitor = monitor
+        _history = State(initialValue: showHistory)
+    }
 
     private var entries: [Int: String] {
         var items = Updates.history.mapValues { L.t($0) }

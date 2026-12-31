@@ -6,7 +6,7 @@
 <p align="center">Compare rooms, check whether you left a window open and follow your SmartLife sensors from your Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Download Búho for Mac</a></strong><br>
-  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Screenshots show the Spanish interface with sample data. Select an image to enlarge it.</sub></p>
 
-## [What’s new in Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
+## [What’s new in Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
 
-**Hover over a room to see today’s lows and highs and when they occurred.** The speech bubble shows temperature and humidity, with lows in blue and highs in red. Repeated values show the first recorded time.
+**Smaller speech bubbles and a compact notice when Búho is up to date.** See each room’s daily lows, highs and times in a smaller bubble. Open the version history from the up-to-date notice. When an update is available, review the changes before installing.
 
-<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Hover over a room to see today’s lows and highs and when they occurred. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Smaller speech bubbles and a compact notice when Búho is up to date. (ES)"></a></p>
 
 <details>
 <summary>Previous versions</summary>
+
+**v27** &nbsp; Hover over a room to see today’s lows and highs and when they occurred.
 
 **v26** &nbsp; Battery chart and runtime estimate for each room.
 

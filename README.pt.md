@@ -6,7 +6,7 @@
 <p align="center">Compare as temperaturas das divisões e verifique no Mac se deixou uma janela aberta com os sensores SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descarregar Búho para Mac</a></strong><br>
-  <sub>v27 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 <p align="center"><sub>Capturas em espanhol com dados de exemplo. Selecione uma imagem para a ampliar.</sub></p>
 
-## [Novidades do Búho v27](https://github.com/kaoskinkae/buho/releases/tag/v27)
+## [Novidades do Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
 
-**Passe o rato sobre uma divisão para ver as mínimas e máximas de hoje e as respetivas horas.** O balão mostra a temperatura e a humidade, com as mínimas a azul e as máximas a vermelho. Quando um valor se repete, aparece a hora do primeiro registo.
+**Balões mais pequenos e aviso compacto quando o Búho está atualizado.** Consulte as mínimas e máximas com as respetivas horas num balão mais pequeno. Abra o histórico no aviso de atualização e consulte as novidades antes de instalar.
 
-<p align="center"><a href="Screenshots/hover27.png"><img src="Screenshots/hover27.png" width="367" alt="Passe o rato sobre uma divisão para ver as mínimas e máximas de hoje e as respetivas horas. (ES)"></a></p>
+<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Balões mais pequenos e aviso compacto quando o Búho está atualizado. (ES)"></a></p>
 
 <details>
 <summary>Versões anteriores</summary>
+
+**v27** &nbsp; Passe o rato sobre uma divisão para ver as mínimas e máximas de hoje e as respetivas horas.
 
 **v26** &nbsp; Gráfico da bateria e autonomia estimada por divisão.
 
