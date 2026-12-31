@@ -6,7 +6,7 @@
 <p align="center">Consulta la temperatura de cada habitación, comprueba si quedó una ventana abierta y revisa tus sensores SmartLife desde el Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descargar Búho para Mac</a></strong><br>
-  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v29 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,20 @@
 
 <p align="center"><sub>Capturas de la app en español con datos de ejemplo. Pulsa una imagen para ampliarla.</sub></p>
 
-## [Novedades de Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
+## [Novedades de Búho v29](https://github.com/kaoskinkae/buho/releases/tag/v29)
 
-**Bocadillos más pequeños y aviso compacto cuando Búho está al día.** Consulta las mínimas y máximas de cada habitación con sus horas en una ficha más pequeña. Desde «¡Estás al día!» puedes abrir el historial. Si hay una actualización, verás las novedades antes de instalarla.
+**Consulta los dispositivos por conexión en Opciones y revisa las novedades de varias versiones en una sola ventana.**
 
-<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Bocadillos más pequeños y aviso compacto cuando Búho está al día. (ES)"></a></p>
+En Opciones → Dispositivos, despliega cada ficha para consultar el modelo, la pasarela, el estado y las lecturas disponibles. Un asterisco indica Wi-Fi estimado.
+
+Puedes instalar la actualización, omitir esa versión o recibir un recordatorio en 24 horas. La instalación automática es opcional y viene desactivada.
+
+<p align="center"><a href="Screenshots/update29.png"><img src="Screenshots/update29.png" width="510" alt="Consulta los dispositivos por conexión en Opciones y revisa las novedades de varias versiones en una sola ventana. (ES)"></a></p>
 
 <details>
 <summary>Versiones anteriores</summary>
+
+**v28** &nbsp; Bocadillos más pequeños y aviso compacto cuando Búho está al día.
 
 **v27** &nbsp; Pasa el ratón sobre una habitación para ver las mínimas y máximas de hoy y sus horas.
 

@@ -6,7 +6,7 @@
 <p align="center">Vergleiche die Raumtemperaturen und prüfe auf dem Mac mit deinen SmartLife-Sensoren, ob noch ein Fenster offen ist.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Búho für Mac laden</a></strong><br>
-  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v29 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,20 @@
 
 <p align="center"><sub>Die Screenshots zeigen die spanische Oberfläche mit Beispieldaten. Zum Vergrößern anklicken.</sub></p>
 
-## [Neu in Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
+## [Neu in Búho v29](https://github.com/kaoskinkae/buho/releases/tag/v29)
 
-**Kleinere Sprechblasen und ein kompakter Hinweis, wenn Búho aktuell ist.** Die kleinere Sprechblase zeigt Tiefst- und Höchstwerte mit Uhrzeit. Der Update-Hinweis bietet Zugriff auf den Versionsverlauf. Vor der Installation kannst du die Neuerungen lesen.
+**Geräte nach Verbindung in den Optionen und Versionshinweise in einem Fenster.**
 
-<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Kleinere Sprechblasen und ein kompakter Hinweis, wenn Búho aktuell ist. (ES)"></a></p>
+Unter Optionen → Geräte siehst du Modell, Gateway, Status und Messwerte. Ein Sternchen kennzeichnet vermutete WLAN-Verbindungen.
+
+Installiere das Update, überspringe die Version oder lass dich in 24 Stunden erinnern. Automatische Installation ist standardmäßig deaktiviert.
+
+<p align="center"><a href="Screenshots/update29.png"><img src="Screenshots/update29.png" width="510" alt="Geräte nach Verbindung in den Optionen und Versionshinweise in einem Fenster. (ES)"></a></p>
 
 <details>
 <summary>Frühere Versionen</summary>
+
+**v28** &nbsp; Kleinere Sprechblasen und ein kompakter Hinweis, wenn Búho aktuell ist.
 
 **v27** &nbsp; Fahre über einen Raum, um die heutigen Tiefst- und Höchstwerte mit Uhrzeit zu sehen.
 

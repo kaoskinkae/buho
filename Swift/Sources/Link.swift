@@ -9,6 +9,7 @@ struct LinkSnapshot: Codable {
     let updated: Date
     var nextPoll: Date?
     var revision: Date?
+    var inventory: [TuyaDevice]?
 }
 
 private struct LinkMessage: Codable {

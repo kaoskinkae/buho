@@ -6,7 +6,7 @@
 <p align="center">Confronta le temperature delle stanze e controlla dal Mac se una finestra è rimasta aperta con i sensori SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Scarica Búho per Mac</a></strong><br>
-  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v29 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,20 @@
 
 <p align="center"><sub>Schermate in spagnolo con dati di esempio. Seleziona un’immagine per ingrandirla.</sub></p>
 
-## [Novità di Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
+## [Novità di Búho v29](https://github.com/kaoskinkae/buho/releases/tag/v29)
 
-**Fumetti più piccoli e avviso compatto quando Búho è aggiornato.** Consulta le minime e le massime con gli orari in un fumetto più piccolo. Apri la cronologia dall’avviso di aggiornamento e leggi le novità prima di installare una nuova versione.
+**Dispositivi per connessione in Opzioni e novità delle versioni in una sola finestra.**
 
-<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Fumetti più piccoli e avviso compatto quando Búho è aggiornato. (ES)"></a></p>
+In Opzioni → Dispositivi, espandi una scheda per vedere modello, gateway, stato e letture disponibili. Un asterisco indica il Wi-Fi presunto.
+
+Installa, salta questa versione o richiedi un promemoria tra 24 ore. L’installazione automatica è disattivata per impostazione predefinita.
+
+<p align="center"><a href="Screenshots/update29.png"><img src="Screenshots/update29.png" width="510" alt="Dispositivi per connessione in Opzioni e novità delle versioni in una sola finestra. (ES)"></a></p>
 
 <details>
 <summary>Versioni precedenti</summary>
+
+**v28** &nbsp; Fumetti più piccoli e avviso compatto quando Búho è aggiornato.
 
 **v27** &nbsp; Passa il mouse su una stanza per vedere le minime e le massime di oggi con gli orari.
 

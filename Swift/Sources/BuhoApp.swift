@@ -169,6 +169,10 @@ struct BuhoApp: App {
         let monitor = Monitor()
         let motion = WingMotion()
         _wings = StateObject(wrappedValue: motion)
+        monitor.presentUpdate = { [weak monitor] in
+            guard let monitor else { return }
+            BuboPanel.updates.show(UpdateView(monitor: monitor))
+        }
         monitor.onNewReading = { [weak motion] in motion?.play() }
         _monitor = StateObject(wrappedValue: monitor)
         _phone = StateObject(wrappedValue: Phone(monitor: monitor))
@@ -213,6 +217,98 @@ private struct PanelCommand: View {
     }
 }
 
+private struct DeviceList: View {
+    @ObservedObject var monitor: Monitor
+    @State private var selected: TuyaDevice.Route?
+
+    private func details(_ item: TuyaDevice) -> some View {
+        let room = monitor.rooms.first { $0.id == item.id }
+        let sensor = monitor.sensors.first { $0.id == item.id }
+        return VStack(spacing: 5) {
+            LabeledContent(L.t("Conexión"), value: L.t(item.route.title) + (item.estimated ? " *" : ""))
+            if let parent = item.gateway { LabeledContent(L.t("Pasarela"), value: parent) }
+            if let model = item.model, !model.isEmpty { LabeledContent(L.t("Modelo"), value: model) }
+            if let category = item.category { LabeledContent(L.t("Tipo"), value: "Tuya · " + category) }
+            if let room {
+                LabeledContent(L.t("Temperatura"), value: room.temperature.formatted(.number.locale(L.locale)) + " °C")
+                if let humidity = room.humidity {
+                    LabeledContent(L.t("Humedad"), value: humidity.formatted(.number.locale(L.locale)) + " %")
+                }
+            }
+            if let sensor { LabeledContent(L.t("Estado"), value: sensor.stateText) }
+            if let battery = room?.battery ?? sensor?.battery {
+                LabeledContent(L.t("Batería"), value: "\(battery) %")
+            }
+            if let time = monitor.updated {
+                LabeledContent(L.t("Última consulta"), value: time.formatted(date: .abbreviated, time: .shortened))
+            }
+        }.font(.callout).padding(.bottom, 10).padding(.leading, 6)
+    }
+
+    var body: some View {
+        let items = monitor.inventory.filter { selected == nil || selected == $0.route }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(L.t("Dispositivos") + " · " + String(items.count)).font(.headline)
+                Spacer()
+                if let time = monitor.updated {
+                    Text(L.t(monitor.cached || monitor.error != nil ? "Última lectura guardada" : "En vivo"))
+                    Text(time, style: .time)
+                }
+            }.foregroundStyle(.secondary)
+            Picker("", selection: $selected) {
+                Text(L.t("Todos")).tag(TuyaDevice.Route?.none)
+                ForEach(TuyaDevice.Route.allCases.filter { route in monitor.inventory.contains { $0.route == route } }, id: \.self) { route in
+                    Text(route == .wifi ? "Wi-Fi" : L.t(route.title)).tag(Optional(route))
+                }
+            }.labelsHidden().pickerStyle(.segmented)
+            if items.isEmpty {
+                Spacer()
+                Text(L.t("todavía no hay datos")).frame(maxWidth: .infinity)
+                Spacer()
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(TuyaDevice.Route.allCases, id: \.self) { route in
+                            let group = items.filter { $0.route == route }
+                            if !group.isEmpty {
+                                Label(L.t(route.title) + " · " + String(group.count), systemImage: route.symbol)
+                                    .font(.headline).foregroundStyle(route == .zigbee ? Color.teal : Color.blue)
+                                VStack(spacing: 0) {
+                                    ForEach(group) { item in
+                                        if item.id != group.first?.id { Divider() }
+                                        DisclosureGroup {
+                                            details(item)
+                                        } label: {
+                                            HStack {
+                                                VStack(alignment: .leading, spacing: 2) {
+                                                    Text(item.name + (item.estimated ? " *" : "")).fontWeight(.medium)
+                                                    if let gateway = item.gateway {
+                                                        Text(gateway).font(.caption).foregroundStyle(.secondary)
+                                                    }
+                                                }
+                                                Spacer()
+                                                if let online = item.online {
+                                                    Text(L.t(online ? "En línea" : "sin conexión")).font(.caption)
+                                                    Circle().fill(online ? Color.green : Color.orange).frame(width: 8, height: 8)
+                                                } else { Text("—") }
+                                            }.padding(.vertical, 8)
+                                        }
+                                    }
+                                }.padding(.horizontal, 12).modifier(PanelSurface())
+                            }
+                        }
+                    }.padding(.trailing, 8)
+                }
+                if items.contains(where: { $0.estimated }) {
+                    Text("* " + L.t("Wi-Fi estimado. Tuya indica conexión directa, sin especificar el protocolo."))
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+}
+
 struct SettingsWindow: View {
     let monitor: Monitor
     let phone: Phone
@@ -229,7 +325,7 @@ struct SettingsWindow: View {
     }
 
     var body: some View {
-        SettingsPage(open: { destination in
+        SettingsPage(monitor: monitor, open: { destination in
             switch destination {
             case .updates: BuboPanel.checkUpdates(monitor)
             case .alerts: BuboPanel.alerts.show(AlertCenter(monitor: monitor))
@@ -250,6 +346,9 @@ struct SettingsWindow: View {
 }
 
 struct SettingsPage: View {
+    @ObservedObject var monitor: Monitor
+    @State private var devices = false
+    @AppStorage("automaticUpdates") private var automatic = false
     enum Destination { case alerts, keys, link, phone, updates }
     let open: (Destination) -> Void
     let close: () -> Void
@@ -276,8 +375,27 @@ struct SettingsPage: View {
                     Text(L.t("Opciones")).font(.system(size: 23, weight: .bold, design: .rounded))
                 }
                 Spacer()
+                Picker("", selection: $devices) {
+                    Text(L.t("General")).tag(false)
+                    Text(L.t("Dispositivos")).tag(true)
+                }.labelsHidden().pickerStyle(.segmented).fixedSize()
                 Button(L.t("Cerrar"), action: close).keyboardShortcut(.cancelAction)
             }
+            ZStack(alignment: .top) {
+                settings.opacity(devices ? 0 : 1).allowsHitTesting(!devices).accessibilityHidden(devices)
+            }.overlay {
+                if devices { DeviceList(monitor: monitor) }
+            }
+        }
+        .toggleStyle(.switch).controlSize(.small).tint(.blue)
+        .padding(.horizontal, 24).padding(.bottom, 24).padding(.top, 32)
+        .frame(width: 530)
+        .background(settingsBackground)
+        .id(language)
+    }
+
+    private var settings: some View {
+        VStack(alignment: .leading, spacing: 15) {
             group("General") {
                 HStack {
                     caption("globe", .blue, "Idioma")
@@ -326,16 +444,18 @@ struct SettingsPage: View {
                     Spacer()
                     Button(L.t("Buscar actualizaciones…")) { open(.updates) }
                 }.frame(minHeight: 34)
+                line
+                Toggle(L.t("Descargar e instalar actualizaciones automáticamente"), isOn: $automatic)
+                    .frame(minHeight: 32)
             }
         }
-        .toggleStyle(.switch).controlSize(.small).tint(.blue)
-        .padding(.horizontal, 24).padding(.bottom, 24).padding(.top, 32)
-        .frame(width: 530)
-        .background {
+    }
+
+    private var settingsBackground: some View {
+        ZStack {
             LinearGradient(colors: dark ? [Color(red: 0.045, green: 0.11, blue: 0.21), Color(red: 0.085, green: 0.09, blue: 0.15)] : [Color(red: 0.93, green: 0.96, blue: 1), Color(red: 0.96, green: 0.95, blue: 1)], startPoint: .topLeading, endPoint: .bottomTrailing)
             PanelSky()
         }
-        .id(language)
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

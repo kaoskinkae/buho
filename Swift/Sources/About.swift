@@ -90,6 +90,63 @@ final class BuboPanel: NSPanel {
     override func cancelOperation(_ sender: Any?) { close() }
 }
 
+private struct ReleaseOffer: View {
+    @ObservedObject var monitor: Monitor
+    let release: Updates.Release
+    let entries: [Int: String]
+    @AppStorage("automaticUpdates") private var automatic = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            HStack(spacing: 12) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(L.t("¡Hay una nueva versión de Búho!")).font(.headline)
+                    Text(String(format: L.t("Búho v%d está disponible. Tienes la v%d. ¿Quieres instalarla ahora?"),
+                                release.number, Updates.version)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 16) {
+                    ForEach(entries.keys.sorted(by: >), id: \.self) { number in
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text(L.t("Novedades de Búho") + " v" + String(number)).font(.title3.bold())
+                            Text(verbatim: entries[number] ?? "").lineSpacing(3).textSelection(.enabled)
+                                .fixedSize(horizontal: false, vertical: true).padding(.leading, 12)
+                        }
+                    }
+                }.padding(12)
+            }
+            .background(.black.opacity(0.055), in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.secondary.opacity(0.35)))
+            if let error = monitor.updateError { Text(error).foregroundStyle(.orange) }
+            Toggle(L.t("Descargar e instalar actualizaciones automáticamente"), isOn: $automatic)
+                .toggleStyle(.checkbox).disabled(monitor.updating)
+            if monitor.updating {
+                HStack {
+                    ProgressView().controlSize(.small)
+                    Text(L.t("Actualizando. La app se cierra y se abre sola."))
+                }
+            } else {
+                HStack {
+                    Button(L.t("No instalar esta versión")) {
+                        monitor.deferRelease(release.number, skip: true)
+                        BuboPanel.updates.close()
+                    }
+                    Spacer()
+                    Button(L.t("Recordármelo")) {
+                        monitor.deferRelease(release.number, skip: false)
+                        BuboPanel.updates.close()
+                    }
+                    Button(L.t("Instalar actualización")) { monitor.install() }
+                        .buttonStyle(.borderedProminent)
+                }.disabled(monitor.checking)
+            }
+        }
+        .padding(20).padding(.top, 14).frame(width: 610, height: 570)
+    }
+}
+
 struct UpdateView: View {
     @ObservedObject var monitor: Monitor
     @State private var history = false
@@ -110,9 +167,26 @@ struct UpdateView: View {
     }
 
     var body: some View {
+        Group {
+            if let latest = monitor.newVersion, !monitor.checkFailed {
+                ReleaseOffer(monitor: monitor, release: latest, entries: entries)
+            } else {
+                historyPanel
+            }
+        }
+        .task(id: monitor.newVersion?.number) {
+            intermediate = [:]
+            if let number = monitor.newVersion?.number,
+               let notes = try? await Updates.intermediate(before: number), !Task.isCancelled {
+                intermediate = notes
+            }
+        }
+    }
+
+    private var historyPanel: some View {
         let items = entries
-        let newest = monitor.newVersion?.number ?? Updates.version
-        VStack(spacing: 16) {
+        let newest = Updates.version
+        return VStack(spacing: 16) {
             HStack(spacing: 12) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 58, height: 58)
                 VStack(alignment: .leading, spacing: 5) {
@@ -167,12 +241,7 @@ struct UpdateView: View {
             }
         }
         .padding(22).padding(.top, 12).frame(width: 510, height: 490).background(PanelSky())
-        .task(id: newest) {
-            intermediate = [:]
-            if let notes = try? await Updates.intermediate(before: newest), !Task.isCancelled {
-                intermediate = notes
-            }
-        }
+
     }
 }
 

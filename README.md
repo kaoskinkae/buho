@@ -6,7 +6,7 @@
 <p align="center">Compare rooms, check whether you left a window open and follow your SmartLife sensors from your Mac.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Download Búho for Mac</a></strong><br>
-  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v29 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,20 @@
 
 <p align="center"><sub>Screenshots show the Spanish interface with sample data. Select an image to enlarge it.</sub></p>
 
-## [What’s new in Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
+## [What’s new in Búho v29](https://github.com/kaoskinkae/buho/releases/tag/v29)
 
-**Smaller speech bubbles and a compact notice when Búho is up to date.** See each room’s daily lows, highs and times in a smaller bubble. Open the version history from the up-to-date notice. When an update is available, review the changes before installing.
+**View devices by connection in Options and read release notes in one window.**
 
-<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Smaller speech bubbles and a compact notice when Búho is up to date. (ES)"></a></p>
+In Options → Devices, expand a row to see the model, gateway, status and available readings. An asterisk marks inferred Wi-Fi connections.
+
+Install an update, skip that version or get a reminder in 24 hours. Automatic installation is off by default.
+
+<p align="center"><a href="Screenshots/update29.png"><img src="Screenshots/update29.png" width="510" alt="View devices by connection in Options and read release notes in one window. (ES)"></a></p>
 
 <details>
 <summary>Previous versions</summary>
+
+**v28** &nbsp; Smaller speech bubbles and a compact notice when Búho is up to date.
 
 **v27** &nbsp; Hover over a room to see today’s lows and highs and when they occurred.
 

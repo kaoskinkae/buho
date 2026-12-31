@@ -1,6 +1,74 @@
 import CryptoKit
 import Foundation
 
+struct TuyaDevice: Codable, Identifiable {
+    enum Route: String, Codable, CaseIterable {
+        case gateway, wifi, zigbee, bluetooth, indirect, unknown
+        var title: String {
+            switch self {
+            case .gateway: return "Pasarela"
+            case .wifi: return "Wi-Fi directo"
+            case .zigbee: return "Zigbee"
+            case .bluetooth: return "Bluetooth"
+            case .indirect: return "Vía pasarela"
+            case .unknown: return "Sin identificar"
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .gateway: return "network"
+            case .wifi: return "wifi"
+            case .unknown: return "questionmark.circle"
+            default: return "point.3.connected.trianglepath.dotted"
+            }
+        }
+    }
+
+    let id: String
+    let name: String
+    let route: Route
+    let gateway: String?
+    let online: Bool?
+    let estimated: Bool
+    let model: String?
+    let category: String?
+
+    static func isGateway(_ device: [String: Any]) -> Bool {
+        let category = device["category"] as? String ?? ""
+        return ["wg", "wg2", "wg3", "zigbee_gateway"].contains(category) || device["is_gateway"] as? Bool == true
+    }
+
+    static func inventory(_ devices: [[String: Any]], parents: [String: String]) -> [TuyaDevice] {
+        let names = devices.reduce(into: [String: String]()) { result, d in
+            if let id = d["id"] as? String { result[id] = d["name"] as? String }
+        }
+        var seen = Set<String>()
+        return devices.compactMap { d -> TuyaDevice? in
+            guard let id = d["id"] as? String, seen.insert(id).inserted else { return nil }
+            let name = (names[id] ?? "Tuya").trimmingCharacters(in: .whitespacesAndNewlines)
+            let parent = parents[id] ?? (d["gateway_id"] as? String).flatMap { $0.isEmpty || $0 == id ? nil : $0 }
+            let network = ["protocol", "net_type", "product_name"].compactMap { d[$0] as? String }
+                .joined(separator: " ").lowercased().replacingOccurrences(of: "-", with: "")
+            let sub = d["sub"] as? Bool
+            var estimated = false
+            let route: Route
+            if isGateway(d) { route = .gateway }
+            else if network.contains("zigbee") || network.contains("zibgee") { route = .zigbee }
+            else if network.contains("bluetooth") || network.split(separator: " ").contains("ble") { route = .bluetooth }
+            else if parent != nil || sub == true { route = .indirect }
+            else if network.contains("wifi") { route = .wifi }
+            else if sub == false && !(d["ip"] as? String ?? "").isEmpty &&
+                !network.contains("ethernet") && !network.contains("wired") {
+                route = .wifi
+                estimated = true
+            } else { route = .unknown }
+            return TuyaDevice(id: id, name: name, route: route, gateway: parent.flatMap { names[$0] },
+                              online: d["online"] as? Bool ?? d["isOnline"] as? Bool, estimated: estimated,
+                              model: d["model"] as? String, category: d["category"] as? String)
+        }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+}
+
 struct Keys: Codable {
     var apiKey = ""
     var apiSecret = ""

@@ -54,6 +54,9 @@ struct Sensor: Identifiable, Codable {
 
 @MainActor
 final class Monitor: ObservableObject {
+    @Published private(set) var inventory: [TuyaDevice] = []
+    private var parents = [String: String]()
+    private var nextGatewayCheck = Date.distantPast
     @Published var rooms: [Room] = []
     @Published var sensors: [Sensor] = []
     @Published var updated: Date?
@@ -144,6 +147,21 @@ final class Monitor: ObservableObject {
     @Published private(set) var checking = false
     @Published private(set) var checkFailed = false
 
+    var presentUpdate: (() -> Void)?
+
+    func deferRelease(_ number: Int, skip: Bool) {
+        let defaults = UserDefaults.standard
+        defaults.set(number, forKey: "deferredVersion")
+        defaults.set(skip ? Date.distantFuture : Date().addingTimeInterval(86400), forKey: "deferredUntil")
+        newVersion = nil
+    }
+
+    private func deferred(_ number: Int) -> Bool {
+        let defaults = UserDefaults.standard
+        return defaults.integer(forKey: "deferredVersion") == number &&
+            (defaults.object(forKey: "deferredUntil") as? Date ?? .distantPast) > Date()
+    }
+
     func checkUpdates(manual: Bool) async {
         guard !checking, !updating else { return }
         checking = true
@@ -151,8 +169,19 @@ final class Monitor: ObservableObject {
         if manual { updateError = nil }
         defer { checking = false }
         do {
-            newVersion = try await Updates.newer()
-            if !manual, let release = newVersion {
+            let previous = newVersion?.number
+            let latest = try await Updates.newer()
+            if !manual, let latest, deferred(latest.number) {
+                newVersion = nil
+                return
+            }
+            newVersion = latest
+            if !manual, let release = latest, previous != release.number {
+                if UserDefaults.standard.bool(forKey: "automaticUpdates"), updateError == nil {
+                    install()
+                    return
+                }
+                presentUpdate?()
                 notify("upd\(release.number)", true, L.t("Nueva versión disponible") + ": v\(release.number)")
             }
         } catch {
@@ -170,6 +199,7 @@ final class Monitor: ObservableObject {
                 try await Updates.install(release)
             } catch {
                 updateError = L.t("No se pudo actualizar.") + " " + error.localizedDescription
+                presentUpdate?()
             }
             updating = false
         }
@@ -189,6 +219,7 @@ final class Monitor: ObservableObject {
         link.onSnapshot = { [weak self] snapshot in
             guard let self else { return }
             let isNew = snapshot.updated > (self.updated ?? .distantPast)
+            self.inventory = snapshot.inventory ?? []
             self.rooms = snapshot.rooms
             self.sensors = snapshot.sensors
             self.updated = snapshot.updated
@@ -225,6 +256,9 @@ final class Monitor: ObservableObject {
             rooms = []
             sensors = []
             updated = nil
+            inventory = []
+            parents = [:]
+            nextGatewayCheck = .distantPast
             report = []
             imported.removeAll()
             scales.removeAll()
@@ -236,6 +270,7 @@ final class Monitor: ObservableObject {
             cached = false
             daily = cache?.loadDaily() ?? DailyLog()
             if let saved = cache?.load() {
+                inventory = saved.inventory ?? []
                 rooms = saved.rooms
                 sensors = saved.sensors
                 updated = saved.updated
@@ -385,6 +420,25 @@ final class Monitor: ObservableObject {
             query["last_row_key"] = last
         }
 
+        let ids = Set(devices.compactMap { $0["id"] as? String })
+        if Date() >= nextGatewayCheck || Set(inventory.map(\.id)) != ids {
+            var found = [String: String]()
+            var complete = true
+            for gateway in devices where TuyaDevice.isGateway(gateway) {
+                guard let id = gateway["id"] as? String else { continue }
+                if let children = try? await client.get("/v1.0/devices/\(id)/sub-devices") as? [[String: Any]] {
+                    for child in children {
+                        if let childID = child["id"] as? String { found[childID] = id }
+                    }
+                } else {
+                    complete = false
+                    found.merge(parents.filter { $0.value == id }) { current, _ in current }
+                }
+            }
+            try Task.checkCancellation()
+            parents = found
+            nextGatewayCheck = Date().addingTimeInterval(complete ? 3600 : 600)
+        }
         var pending: [(String, Double)] = []
         var newRooms: [Room] = []
         var newSensors: [Sensor] = []
@@ -490,6 +544,7 @@ final class Monitor: ObservableObject {
         try Task.checkCancellation()
         rooms = newRooms.sorted { $0.name < $1.name }
         sensors = newSensors
+        inventory = TuyaDevice.inventory(devices, parents: parents)
         report = lines
         updated = Date()
         // The dashboard no longer waits for up to ten log pages per sensor.
@@ -535,7 +590,7 @@ final class Monitor: ObservableObject {
         guard link.direct, let updated else { return }
         evaluateAlerts()
         let snap = LinkSnapshot(rooms: rooms, sensors: sensors, updated: updated,
-                                nextPoll: nextPoll, revision: Date())
+                                nextPoll: nextPoll, revision: Date(), inventory: inventory)
         link.local = snap
         cache?.save(snap)
     }

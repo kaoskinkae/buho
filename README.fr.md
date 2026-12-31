@@ -6,7 +6,7 @@
 <p align="center">Comparez la température des pièces et vérifiez depuis votre Mac si une fenêtre est restée ouverte grâce à vos capteurs SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Télécharger Búho pour Mac</a></strong><br>
-  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v29 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,20 @@
 
 <p align="center"><sub>Interface en espagnol avec des données fictives. Cliquez sur une image pour l’agrandir.</sub></p>
 
-## [Nouveautés de Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
+## [Nouveautés de Búho v29](https://github.com/kaoskinkae/buho/releases/tag/v29)
 
-**Bulles plus petites et message compact quand Búho est à jour.** Consultez les minima et maxima avec leurs horaires dans une bulle plus petite. Ouvrez l’historique depuis le message de mise à jour et consultez les nouveautés avant l’installation.
+**Consultez les appareils par connexion dans Options et les nouveautés dans une seule fenêtre.**
 
-<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Bulles plus petites et message compact quand Búho est à jour. (ES)"></a></p>
+Dans Options → Appareils, dépliez une fiche pour consulter le modèle, la passerelle, l’état et les mesures disponibles. Un astérisque signale le Wi-Fi présumé.
+
+Installez la mise à jour, ignorez la version ou demandez un rappel dans 24 heures. L’installation automatique est désactivée par défaut.
+
+<p align="center"><a href="Screenshots/update29.png"><img src="Screenshots/update29.png" width="510" alt="Consultez les appareils par connexion dans Options et les nouveautés dans une seule fenêtre. (ES)"></a></p>
 
 <details>
 <summary>Versions précédentes</summary>
+
+**v28** &nbsp; Bulles plus petites et message compact quand Búho est à jour.
 
 **v27** &nbsp; Survolez une pièce pour voir les minima et maxima du jour et leurs horaires.
 

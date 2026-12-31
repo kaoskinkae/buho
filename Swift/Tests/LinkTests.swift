@@ -12,6 +12,24 @@ struct LinkTests {
         precondition(!Monitor.isOwlMenu(menu))
         menu.addItem(withTitle: L.t("Abrir panel"), action: nil, keyEquivalent: "")
         precondition(Monitor.isOwlMenu(menu))
+        let devices = TuyaDevice.inventory([
+            ["id":"g", "category":"wg2", "name":"Hub", "sub":true],
+            ["id":"d", "sub":true, "product_name":"Vibration sensor-zigbee"],
+            ["id":"w", "sub":false, "ip":"192.0.2.1", "local_key":"private-test"],
+            ["id":"u", "sub":true],
+            ["id":"b", "protocol":"ble"],
+            ["id":"x", "sub":false, "product_name":"Wi-Fi sensor"]
+        ], parents:["d":"g"])
+        precondition(devices.first { $0.id == "g" }?.route == .gateway)
+        precondition(devices.first { $0.id == "d" }?.gateway == "Hub")
+        precondition(devices.first { $0.id == "d" }?.route == .zigbee)
+        precondition(devices.first { $0.id == "w" }?.estimated == true)
+        precondition(devices.first { $0.id == "x" }?.estimated == false)
+        precondition(devices.first { $0.id == "u" }?.route == .indirect)
+        precondition(devices.first { $0.id == "b" }?.route == .bluetooth)
+        let encoded = String(decoding: try JSONEncoder().encode(devices), as: UTF8.self)
+        precondition(!encoded.contains("private-test") && !encoded.contains("192.0.2.1"))
+        print("Device routes, gateway names and safe inventory fields OK")
         try checkReleases()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -195,7 +213,7 @@ private func checkReleases() throws {
     precondition(Updates.notes(body, language: "es") == "• Historial")
     precondition(Updates.notes(body, language: "fr") == "• History")
     precondition(Updates.notes([:]) == L.t("Sin notas de versión."))
-    precondition(Set(8...28).isSubset(of: Updates.history.keys))
+    precondition(Set(8...29).isSubset(of: Updates.history.keys))
     let valid = try release([asset])
     let upgrade = try Updates.parse(valid, installed: 13)
     let current = try Updates.parse(valid, installed: 14)

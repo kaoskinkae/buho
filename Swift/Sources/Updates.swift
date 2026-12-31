@@ -15,6 +15,7 @@ enum Updates {
     }
 
     static let history: [Int: String] = [
+        29: "Consulta los dispositivos por conexión en Opciones y revisa las novedades de varias versiones en una sola ventana.",
         28: "Bocadillos más pequeños y aviso compacto cuando Búho está al día.",
         27: "Pasa el ratón sobre una habitación para ver las mínimas y máximas de hoy y sus horas.",
         26: "Gráfica de batería y estimación de autonomía por habitación.",

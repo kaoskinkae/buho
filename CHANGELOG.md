@@ -1,5 +1,9 @@
 # Changelog
 
+## v29 · Devices and update controls
+- Browse the device inventory by connection in Options. Expand a device to see available readings, model, status and gateway. Inferred Wi-Fi connections carry an asterisk.
+- Review release notes in one scrolling list, skip a release or request a reminder after 24 hours. Automatic downloads and installation are off by default.
+
 ## v28 · Smaller room bubbles and update notices
 - Daily highs and lows take less space while timestamps keep their original font size.
 - A compact macOS alert confirms when Búho is up to date and offers direct access to version history. Available updates still show release notes before installation.

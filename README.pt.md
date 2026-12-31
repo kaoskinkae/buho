@@ -6,7 +6,7 @@
 <p align="center">Compare as temperaturas das divisões e verifique no Mac se deixou uma janela aberta com os sensores SmartLife.</p>
 <p align="center">
   <strong><a href="https://github.com/kaoskinkae/buho/releases/latest/download/Buho-Swift.zip">↓ Descarregar Búho para Mac</a></strong><br>
-  <sub>v28 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
+  <sub>v29 &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; Intel &amp; Apple silicon &nbsp; · &nbsp; SwiftUI</sub>
 </p>
 
 <p align="center">
@@ -19,14 +19,20 @@
 
 <p align="center"><sub>Capturas em espanhol com dados de exemplo. Selecione uma imagem para a ampliar.</sub></p>
 
-## [Novidades do Búho v28](https://github.com/kaoskinkae/buho/releases/tag/v28)
+## [Novidades do Búho v29](https://github.com/kaoskinkae/buho/releases/tag/v29)
 
-**Balões mais pequenos e aviso compacto quando o Búho está atualizado.** Consulte as mínimas e máximas com as respetivas horas num balão mais pequeno. Abra o histórico no aviso de atualização e consulte as novidades antes de instalar.
+**Dispositivos por ligação nas Opções e novidades das versões numa só janela.**
 
-<p align="center"><a href="Screenshots/hover28.png"><img src="Screenshots/hover28.png" width="284" alt="Balões mais pequenos e aviso compacto quando o Búho está atualizado. (ES)"></a></p>
+Em Opções → Dispositivos, expanda cada ficha para consultar o modelo, o gateway, o estado e as leituras disponíveis. Um asterisco indica Wi-Fi provável.
+
+Instale, ignore esta versão ou peça um lembrete para daí a 24 horas. A instalação automática está desativada por predefinição.
+
+<p align="center"><a href="Screenshots/update29.png"><img src="Screenshots/update29.png" width="510" alt="Dispositivos por ligação nas Opções e novidades das versões numa só janela. (ES)"></a></p>
 
 <details>
 <summary>Versões anteriores</summary>
+
+**v28** &nbsp; Balões mais pequenos e aviso compacto quando o Búho está atualizado.
 
 **v27** &nbsp; Passe o rato sobre uma divisão para ver as mínimas e máximas de hoje e as respetivas horas.
 
